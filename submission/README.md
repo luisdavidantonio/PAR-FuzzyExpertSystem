@@ -4,7 +4,7 @@ Only one member of the pair uploads. Deadline in the brief: 14/12/2026.
 
 ## Before uploading
 
-- [ ] Run MATLAB from the repository root:
+- [ ] `cd` into the repository root, then run:
       `matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"`.
 - [ ] `matlab/results/validation_log.txt` ends with `== Summary: 0 failed check(s) ==`.
 - [ ] The log lists 13 `exported ...` figures, so every Python preview in `report/figures/` has been

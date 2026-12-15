@@ -4,7 +4,7 @@
 %
 % Authors: Soham Chakraborty, Luis David Landicho Antonio
 %
-% Usage (repository root):
+% Usage (current folder must be the repository root, the paths are relative):
 %   matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"
 %
 % What it does
