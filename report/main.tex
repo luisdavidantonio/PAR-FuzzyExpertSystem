@@ -398,7 +398,8 @@ Output samples & 101 & MATLAB default; one sample per index point. \\
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.78\textwidth]{task3/fis_structure.png}
+% trim: drop plotfis's bottom title line, which repeats the caption
+\includegraphics[width=0.78\textwidth, trim=0 22bp 0 0, clip]{task3/fis_structure.png}
 \caption{Structure of the system (\var{plotfis}): five inputs with three labels each, \vNumRules{}
 Mamdani rules and one output.}
 \label{fig:structure}
