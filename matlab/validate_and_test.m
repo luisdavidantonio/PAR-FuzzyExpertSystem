@@ -13,7 +13,11 @@
 %   Check 2 (Task 2): exhaustive audit of the 3^5 = 243 label combinations
 %                     (coverage, consistency, monotonicity), coverage map.
 %   Check 3 (Task 3): FIS structure (plotfis) and six 3D rule surfaces.
-% Figures go to report/figures/task1..task3 (overwriting the Python previews),
+%   Check 4 (Task 4): the four test students (fuzzified inputs, rule firing,
+%                     centroid / bisector / mom) plus the 500 dataset rows,
+%                     compared number by number against matlab/expected/*.csv
+%                     (written by the independent Python mirror in tools/).
+% Figures go to report/figures/task1..task4 (overwriting the Python previews),
 % numeric results and the console log go to matlab/results/.
 
 openInteractive = false;   % true: also open Fuzzy Logic Designer and viewers
@@ -228,6 +232,99 @@ for k = 1:size(surfaces, 1)
     exportFigure(fig, fullfile(figRoot, "task3", surfaces{k, 1}));
 end
 
+%% Check 4 (Task 4): four test students and the 500 dataset rows
+fprintf("\n== Check 4: test students vs expected values ==\n");
+S = readtable(fullfile(expDir, "expected_students.csv"), "TextType", "string");
+F = readtable(fullfile(expDir, "expected_rule_firing.csv"), "TextType", "string");
+inNames = ["sleep" "screen" "study" "activity" "pressure"];
+studentRows = strings(height(S), 1);
+firingRows = strings(0, 1);
+weightConvention = "";
+for s = 1:height(S)
+    x = S{s, inNames};
+    [out, ~, ruleOut, aggOut, ruleFiring] = evalfis(fis, x);
+    bis = defuzz(yGrid, aggOut, "bisector");
+    mom = defuzz(yGrid, aggOut, "mom");
+    mu = fuzzifyAll(fis, x);
+    anteDeg = ones(nR, 1);
+    for r = 1:nR
+        for i = 1:nIn
+            if ante(r, i) > 0
+                anteDeg(r) = min(anteDeg(r), mu{i}(ante(r, i)));
+            end
+        end
+    end
+    weighted = weights .* anteDeg;
+    if max(abs(ruleFiring(:) - weighted)) < 1e-9
+        weightConvention = "ruleFiring = weight * min(memberships)";
+    elseif max(abs(ruleFiring(:) - anteDeg)) < 1e-9
+        weightConvention = "ruleFiring = min(memberships), weight applied at implication";
+    end
+    expF = F(F.student == S.student(s), :);
+    errFiring = max(abs(weighted - expF.firing));
+    errAnte = max(abs(anteDeg - expF.antecedent));
+    okC = abs(out - S.centroid(s)) < 1e-6;
+    okB = abs(bis - S.bisector(s)) < 1e-6;
+    okM = abs(mom - S.mom(s)) < 1e-6;
+    okF = errFiring < 1e-9 && errAnte < 1e-9;
+    lab = stressLabel(outVar, out);
+    nFail = nFail + ~okC + ~okF + (lab ~= S.label(s));
+    fprintf("\n  Student %d: input %s\n", S.student(s), mat2str(x));
+    for i = 1:nIn
+        names = string({fis.Inputs(i).MembershipFunctions.Name});
+        nz = find(mu{i} > 0);
+        fprintf("    %-17s %s\n", fis.Inputs(i).Name, strjoin(compose("%s=%.4g", names(nz), mu{i}(nz)), ", "));
+    end
+    act = find(weighted > 0);
+    for r = act'
+        fprintf("    R%-2d antecedent %.4f x weight %.2f = %.4f -> %s\n", r, anteDeg(r), weights(r), ...
+            weighted(r), outVar.MembershipFunctions(cons(r)).Name);
+        firingRows(end + 1, 1) = sprintf("%d,%d,%.10f,%.2f,%.10f", S.student(s), r, anteDeg(r), ...
+            weights(r), weighted(r)); %#ok<SAGROW>
+    end
+    fprintf("    centroid %.4f (expected %.4f) %s | bisector %.2f %s | mom %.2f %s | label %s\n", ...
+        out, S.centroid(s), passFail(okC), bis, passFail(okB, "WARN"), mom, passFail(okM, "WARN"), lab);
+    fprintf("    firing strengths and memberships vs expected: %s\n", passFail(okF));
+    studentRows(s) = sprintf("%d,%.10f,%.10f,%.10f,%s", S.student(s), out, bis, mom, lab);
+    studentFigure(fis, x, mu, weighted, cons, ruleOut, aggOut, yGrid, [out bis mom], ...
+        stressColors, labelColors, fullfile(figRoot, "task4", sprintf("student%d_inference.png", S.student(s))));
+end
+fprintf("\n  MATLAB convention detected: %s\n", weightConvention);
+writelines(["student,centroid,bisector,mom,label"; studentRows], fullfile(resDir, "students_matlab.csv"));
+writelines(["student,rule,antecedent,weight,firing"; firingRows], fullfile(resDir, "rule_firing_matlab.csv"));
+
+fprintf("\n== Check 4b: what-if variants used in the discussion ==\n");
+W = readtable(fullfile(expDir, "expected_whatif.csv"), "TextType", "string");
+outW = evalfis(fis, W{:, inNames});
+for k = 1:height(W)
+    labW = stressLabel(outVar, outW(k));
+    okW = abs(outW(k) - W.centroid(k)) < 1e-6 && labW == W.label(k);
+    nFail = nFail + ~okW;
+    fprintf("  variant %-3s %s -> %.4f %s (expected %.4f %s) %s\n", W.variant(k), mat2str(W{k, inNames}), ...
+        outW(k), labW, W.centroid(k), W.label(k), passFail(okW));
+end
+
+fprintf("\n== Check 4c: 500 dataset students (PA No/Yes -> 75/225 min, AP Low/Medium/High -> 2/5/8) ==\n");
+D = readtable(fullfile(expDir, "expected_dataset.csv"), "TextType", "string");
+outD = evalfis(fis, D{:, inNames});
+errD = max(abs(outD - D.centroid));
+labD = strings(height(D), 1);
+for k = 1:height(D)
+    labD(k) = stressLabel(outVar, outD(k));
+end
+okD = errD < 1e-6 && all(labD == D.label);
+nFail = nFail + ~okD;
+fprintf("  max |centroid - expected| = %.2e  %s\n", errD, passFail(okD));
+classes = ["Low" "Medium" "High"];
+fprintf("  agreement with dataset labels: %d / %d\n", sum(labD == D.csv_label), height(D));
+fprintf("  confusion (rows = dataset label, cols = FIS label):\n");
+for a = classes
+    fprintf("    %-7s %4d %4d %4d\n", a, sum(D.csv_label == a & labD == classes(1)), ...
+        sum(D.csv_label == a & labD == classes(2)), sum(D.csv_label == a & labD == classes(3)));
+end
+writetable(table(D.student_id, D.csv_label, outD, labD, 'VariableNames', ...
+    ["student_id" "csv_label" "centroid" "label"]), fullfile(resDir, "dataset_matlab.csv"));
+
 fprintf("\n== Summary: %d failed check(s) ==\n", nFail);
 diary("off");
 if nFail > 0
@@ -274,6 +371,32 @@ s = names(idx);
 s = s(:);
 end
 
+function mu = fuzzifyAll(fis, x)
+mu = cell(1, numel(fis.Inputs));
+for i = 1:numel(fis.Inputs)
+    mfs = fis.Inputs(i).MembershipFunctions;
+    mu{i} = zeros(1, numel(mfs));
+    for j = 1:numel(mfs)
+        mu{i}(j) = evalmf(mfs(j), x(i));
+    end
+end
+end
+
+function lab = stressLabel(outVar, value)
+% Label with the largest output membership at the crisp value (ties -> Medium).
+m = zeros(1, numel(outVar.MembershipFunctions));
+for j = 1:numel(m)
+    m(j) = evalmf(outVar.MembershipFunctions(j), value);
+end
+names = string({outVar.MembershipFunctions.Name});
+best = find(abs(m - max(m)) < 1e-12);
+if numel(best) > 1
+    lab = "Medium";
+else
+    lab = names(best);
+end
+end
+
 function [X, Y, Z] = ruleSurface(fis, idx, ref, n)
 % gensurf with explicit reference values; falls back to a manual evalfis grid.
 try
@@ -290,6 +413,78 @@ catch err
     P(:, idx(2)) = Y(:);
     Z = reshape(evalfis(fis, P), size(X));
 end
+end
+
+function studentFigure(fis, x, mu, firing, cons, ruleOut, aggOut, y, crisp, stressColors, labelColors, file)
+fig = newFigure(7.0, 4.4);
+tl = tiledlayout(fig, 2, 6, "TileSpacing", "compact", "Padding", "compact");
+for i = 1:numel(fis.Inputs)
+    ax = nexttile(tl, i);
+    xs = linspace(fis.Inputs(i).Range(1), fis.Inputs(i).Range(2), 501);
+    hold(ax, "on");
+    for j = 1:numel(fis.Inputs(i).MembershipFunctions)
+        plot(ax, xs, evalmf(fis.Inputs(i).MembershipFunctions(j), xs), "Color", labelColors(j, :), ...
+            "LineWidth", 1.4);
+        if mu{i}(j) > 0
+            plot(ax, x(i), mu{i}(j), "o", "MarkerFaceColor", labelColors(j, :), ...
+                "MarkerEdgeColor", "w", "MarkerSize", 5);
+        end
+    end
+    xline(ax, x(i), "Color", [0.925 0.275 0.278], "LineWidth", 1.1);
+    hold(ax, "off");
+    ylim(ax, [0 1.08]);
+    xlim(ax, fis.Inputs(i).Range);
+    ax.FontSize = 6;
+    xlabel(ax, sprintf("%s = %g", fis.Inputs(i).Name, x(i)), "FontSize", 6.5, "Interpreter", "none");
+end
+ax = nexttile(tl, 6);
+axis(ax, "off");
+text(ax, 0, 0.5, ["blue: label 1"; "orange: label 2"; "green: label 3"; "red: crisp input"], ...
+    "FontSize", 6.5, "VerticalAlignment", "middle");
+
+ax = nexttile(tl, 7, [1 2]);
+act = find(firing > 0);
+hold(ax, "on");
+for k = 1:numel(act)
+    barh(ax, k, firing(act(k)), 0.6, "FaceColor", stressColors(cons(act(k)), :), "EdgeColor", "none");
+    text(ax, firing(act(k)) + 0.02, k, sprintf("%.3f", firing(act(k))), "FontSize", 6.5);
+end
+hold(ax, "off");
+ax.YDir = "reverse";
+ax.YTick = 1:numel(act);
+ax.YTickLabel = compose("R%d", act);
+ax.FontSize = 7;
+xlim(ax, [0 1]);
+ylim(ax, [0.4 numel(act) + 0.6]);
+xlabel(ax, "firing strength (weight x min)");
+
+ax = nexttile(tl, 9, [1 4]);
+hold(ax, "on");
+outVar = fis.Outputs(1);
+names = string({outVar.MembershipFunctions.Name});
+for c = 1:3
+    rows = find(cons == c & firing > 0);
+    if ~isempty(rows)
+        area(ax, y, max(ruleOut(:, rows), [], 2), "FaceColor", stressColors(c, :), "FaceAlpha", 0.6, ...
+            "EdgeColor", "none", "DisplayName", names(c) + " (clipped)");
+    end
+    plot(ax, y, evalmf(outVar.MembershipFunctions(c), y), ":", "Color", stressColors(c, :), ...
+        "HandleVisibility", "off");
+end
+plot(ax, y, aggOut, "k", "LineWidth", 1.4, "DisplayName", "aggregated (max)");
+styles = ["-" "--" ":"];
+tags = ["centroid" "bisector" "mom"];
+for k = 1:3
+    xline(ax, crisp(k), styles(k), "Color", [0.925 0.275 0.278], "LineWidth", 1.2, ...
+        "DisplayName", sprintf("%s %.2f", tags(k), crisp(k)));
+end
+hold(ax, "off");
+xlim(ax, outVar.Range);
+ylim(ax, [0 1.15]);
+ax.FontSize = 7;
+xlabel(ax, outVar.Name);
+legend(ax, "Location", "northeast", "FontSize", 6, "Box", "off");
+exportFigure(fig, file);
 end
 
 function tryOpen(fn, name)
