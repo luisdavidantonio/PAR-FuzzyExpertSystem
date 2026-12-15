@@ -9,8 +9,8 @@ Only one member of the pair uploads. Deadline in the brief: 14/12/2026.
 - [ ] `matlab/results/validation_log.txt` ends with `== Summary: 0 failed check(s) ==`.
 - [ ] The log lists 13 `exported ...` figures, so every Python preview in `report/figures/` has been
       replaced by a MATLAB export (previews show a grey "Python preview" tag in a corner).
-- [ ] Optional: save a Fuzzy Logic Designer screenshot as
-      `report/figures/task3/designer_screenshot.png` (included automatically).
+- [x] Fuzzy Logic Designer screenshot saved as `report/figures/task3/designer_screenshot.png`
+      (Figure 4 of the report).
 - [ ] Rebuild the report with `make -C report` and check that `pdfinfo report/main.pdf` reports at
       most 25 pages and that the log has no undefined references.
 - [ ] Read the figures once in the PDF: the MATLAB exports have a different style from the
