@@ -1,0 +1,86 @@
+# PAR Assignment 3: a fuzzy expert system to predict stress in students
+
+Planning and Approximate Reasoning (2026-2027), Universitat Rovira i Virgili.
+Authors: Soham Chakraborty, Luis David Landicho Antonio.
+Brief: [`PAR-FES_26-27.pdf`](PAR-FES_26-27.pdf). Deadline in the brief: 14/12/2026 (one member uploads).
+
+`StudentStressFES` is a Mamdani fuzzy rule-based system (MATLAB Fuzzy Logic Toolbox) that
+estimates a student's stress level (0 to 100, labels Low / Medium / High) from five inputs with
+different scales and units:
+
+| Input | Unit, universe | Labels | Source column |
+|--|--|--|--|
+| `SleepDuration` | h/night, [4, 9] | Short, Moderate, Long | `sleep_hours` |
+| `ScreenTime` | h/day, [2, 12] | Low, Moderate, High | `screen_time_hours` |
+| `StudyLoad` | h/week, [14, 56] | Light, Moderate, Heavy | `study_hours` x 7 |
+| `PhysicalActivity` | min/week, [0, 300] | Low, Moderate, High | `physical_activity` (No 75, Yes 225) |
+| `AcademicPressure` | index, [0, 10] | Low, Moderate, High | `academic_pressure` (2 / 5 / 8) |
+
+Key facts (all checked by `matlab/validate_and_test.m`):
+
+- Every variable is a strong fuzzy partition of `trapmf` / `trimf` sets (max |sum mu - 1| = 0).
+- 28 conjunctive rules with 2, 3 or 4 premises and weights 1.00 / 0.85 / 0.70.
+- All 243 label combinations covered (210 by one rule, 33 by two rules with the same
+  conclusion), 0 conflicts, 0 monotonicity violations.
+- Mamdani min / max, min implication, max aggregation, centroid defuzzification.
+- With activity and pressure at neutral values the system reproduces the dataset's labelling
+  rule for 485 / 500 students; the full system departs from it where the literature says
+  activity and pressure matter (310 / 500).
+
+## Repository layout
+
+```
+data/        dataset (Kaggle CSV) and its description
+docs/        literature summaries and how each source maps to rules
+matlab/      build_fis.m, validate_and_test.m, inspect_fis.m, fis/student_stress.fis,
+             expected/ (reference values), results/ (written by the MATLAB run)
+report/      main.tex, references.bib, Makefile, figures/task1..4, tables/ (generated)
+tools/       Python mirror of the MATLAB inference (design, cross-checks, preview figures)
+submission/  upload checklist
+```
+
+## How to run
+
+MATLAB R2026b with the Fuzzy Logic Toolbox, from the repository root:
+
+```bash
+/Applications/MATLAB_R2026b.app/bin/matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"
+```
+
+This rebuilds `matlab/fis/student_stress.fis`, prints every check (the last line must read
+`Summary: 0 failed check(s)`), writes `matlab/results/`, and replaces the figures in
+`report/figures/` with MATLAB exports. Interactive inspection is described in
+[`matlab/README.md`](matlab/README.md).
+
+Build the report (TeX Live, `pdflatex` + `bibtex`):
+
+```bash
+make -C report
+```
+
+## About the Python mirror and the preview figures
+
+The repository was prepared in an environment without MATLAB. `tools/fis_mirror.py` is an
+independent re-implementation of MATLAB's Mamdani inference that parses the tables in
+`matlab/build_fis.m`, so `build_fis.m` stays the only definition of the system. It was used to
+design and audit the rule base, to generate `matlab/expected/*.csv` (the values the MATLAB script
+checks against), the LaTeX tables in `report/tables/`, and preview versions of the figures. Every
+preview figure carries a small grey "Python preview" tag in its corner and is overwritten by the
+MATLAB run. The `.fis` file was also evaluated with the GNU Octave fuzzy logic toolkit: on 504
+inputs Octave and the mirror agree to 1e-12 when they use the same integration rule.
+
+```bash
+python3 tools/fis_mirror.py          # regenerate .fis, expected values, tables and previews
+python3 tools/fis_mirror.py checks   # audits only
+```
+
+Requirements: Python 3.10+, `numpy`, `matplotlib`.
+
+## Rubric map
+
+| Task (points) | Where |
+|--|--|
+| 1. Linguistic variables (25) | report Section 2, `build_fis.m` section 2, Check 1 |
+| 2. Rule base (20) | report Section 3, `build_fis.m` section 3, Check 2, `docs/references.md` |
+| 3. MATLAB implementation (25) | report Section 4, `fis/student_stress.fis`, Check 3 |
+| 4. Tests and discussion (30) | report Section 5, Check 4 |
