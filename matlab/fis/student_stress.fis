@@ -1,5 +1,5 @@
 [System]
-Name='StudentStressFES'
+Name='student_stress'
 Type='mamdani'
 Version=2.0
 NumInputs=5
