@@ -7,7 +7,7 @@
 % object API available since R2018b: mamfis, addInput, addMF, addRule,
 % writeFIS).
 %
-% Usage (from the repository root or from matlab/):
+% Usage (current folder must be the repository root, the path is relative):
 %   matlab -batch "run('matlab/build_fis.m')"
 %
 % Membership functions are written in the (a,b,c,d) notation of the brief.

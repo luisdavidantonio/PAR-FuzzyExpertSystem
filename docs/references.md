@@ -51,10 +51,13 @@ than when the academic pressure is high." Translation: `StudyLoad` appears only 
 pressure (R15 to R19); under low or moderate pressure it is absent from the premises.
 
 **X. Our extrapolation (LLM-assisted).** Combinations not observed directly in any source were reasoned
-from the findings above with the help of an LLM assistant (Anthropic Claude) and reviewed by us: R3
+from the findings above with the help of an LLM assistant (Anthropic, 2026; reference below) and reviewed by us: R3
 (inactive short sleepers react to moderate screen time), R13 (active moderate sleepers under low
 pressure reach Low), R18 (screen time breaks the tie for a moderate load under high pressure), R20
 (high pressure prevents Low even for long sleepers).
+
+**Anthropic (2026).** *Claude* [Large language model]. <https://claude.ai>. Accessed December 2026.
+Used only for the four code X rules above; every rule it helped draft was reviewed by the authors.
 
 ## Degree of support
 

@@ -41,7 +41,13 @@ submission/  upload checklist
 
 ## How to run
 
-MATLAB R2026b with the Fuzzy Logic Toolbox, from the repository root:
+MATLAB R2026b with the Fuzzy Logic Toolbox. The paths in the command are relative, so MATLAB must
+start in the repository root (started from any other folder, `run` fails with "Unable to change
+current folder"). On the Mac used for the assignment:
+
+```bash
+cd ~/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem
+```
 
 ```bash
 /Applications/MATLAB_R2026b.app/bin/matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"

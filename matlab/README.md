@@ -13,11 +13,20 @@ been stable since R2018b to R2020a (`mamfis`, `addInput`, `addMF`, `addRule`, `w
 | `expected/` | Reference values from the independent Python mirror (`tools/fis_mirror.py`). |
 | `results/` | Written by `validate_and_test.m`: `validation_log.txt` and the MATLAB numbers as CSV. |
 
-## Batch run (repository root)
+## Batch run
+
+Start from the repository root, because the paths in the command are relative (from any other
+folder `run` fails with "Unable to change current folder"):
+
+```bash
+cd ~/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem
+```
 
 ```bash
 /Applications/MATLAB_R2026b.app/bin/matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"
 ```
+
+Inside MATLAB Desktop, `cd` to the same folder first (or use absolute paths in `run`).
 
 What the log reports:
 
@@ -36,6 +45,8 @@ that this release implements those defuzzifiers slightly differently from the le
 formulas used by the mirror; centroids and firing strengths must PASS.
 
 ## Interactive inspection (MATLAB Desktop)
+
+With the repository root as the current folder:
 
 ```matlab
 run("matlab/inspect_fis.m")                               % everything below in one step
