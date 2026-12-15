@@ -1,9 +1,10 @@
-"""Preview figures and LaTeX tables for the report, built from the Python mirror.
+"""LaTeX tables and optional preview figures for the report, from the Python mirror.
 
-Figures are written to report/figures/task*/ under the same file names that
-matlab/validate_and_test.m exports, so the MATLAB run simply replaces them.
-Each preview carries a small corner tag so it is never mistaken for a MATLAB
-export. Tables and numeric macros go to report/tables/.
+Tables and numeric macros always go to report/tables/. Preview figures are
+only drawn on request (previews=True): they use the same file names as the
+figures that matlab/validate_and_test.m exports, so drawing them replaces the
+MATLAB figures. Each preview carries a small corner tag so it is never
+mistaken for a MATLAB export.
 """
 from __future__ import annotations
 
@@ -183,10 +184,13 @@ def surface(spec, ix, iy, ref):
     return xs, ys, Z
 
 
-def fig_surfaces(spec):
+def fig_surfaces(spec, draw=True):
     stats = {}
     for name, ix, iy, ref in SURFACES:
         xs, ys, Z = surface(spec, ix, iy, ref)
+        stats[name] = (float(Z.min()), float(Z.max()))
+        if not draw:
+            continue
         X, Y = np.meshgrid(xs, ys)
         fig = plt.figure(figsize=(3.4, 2.9))
         ax = fig.add_subplot(projection="3d")
@@ -200,7 +204,6 @@ def fig_surfaces(spec):
         ax.view_init(elev=28, azim=-130 if ix in (4, 1) else -60)
         fig.subplots_adjust(left=0, right=0.93, bottom=0.04, top=1)
         save(fig, "task3", name)
-        stats[name] = (float(Z.min()), float(Z.max()))
     return stats
 
 
@@ -382,14 +385,15 @@ def tex_numbers(spec, cov, results, ds, preds, surf_stats, neutral_preds):
     return m
 
 
-def build_all(spec, cov, results, ds, preds):
+def build_all(spec, cov, results, ds, preds, previews=False):
     TAB_DIR.mkdir(parents=True, exist_ok=True)
-    fig_mfs(spec)
-    fig_coverage(spec, cov)
-    fig_structure(spec)
-    stats = fig_surfaces(spec)
-    for s, res in zip(STUDENTS, results):
-        fig_student(spec, s, res)
+    if previews:
+        fig_mfs(spec)
+        fig_coverage(spec, cov)
+        fig_structure(spec)
+        for s, res in zip(STUDENTS, results):
+            fig_student(spec, s, res)
+    stats = fig_surfaces(spec, draw=previews)
     neutral = [(lab, crisp_label(spec, evaluate(spec, [x[0], x[1], x[2], 150, 5])["centroid"]))
                for _, x, lab in ds]
     tex_rules(spec)
