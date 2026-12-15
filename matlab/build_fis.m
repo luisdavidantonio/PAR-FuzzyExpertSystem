@@ -59,6 +59,56 @@ end
 fis = addOutput(fis, outVar{2}, "Name", outVar{1});
 fis = addLabels(fis, outVar{1}, outVar{3});
 
+%% 3. Rule base (Task 2): 28 conjunctive rules with degree of support
+% Columns: Sleep Screen Study Activity Pressure -> Stress, weight.
+% "-" means the variable does not appear in the premise of the rule.
+% Label order per variable is the one defined above (1, 2, 3).
+rules = {
+    % Block A: short sleep (Gardani et al. 2022; Chandler et al. 2024)
+    "Short",    "High",     "-",        "Low",      "-",        "High",   1.00   % R1
+    "Short",    "High",     "-",        "Moderate", "-",        "High",   0.85   % R2
+    "Short",    "Moderate", "-",        "Low",      "-",        "High",   0.70   % R3
+    "Short",    "-",        "-",        "-",        "High",     "High",   0.85   % R4
+    "Short",    "Low",      "-",        "-",        "Low",      "Medium", 1.00   % R5
+    "Short",    "Low",      "-",        "-",        "Moderate", "Medium", 0.85   % R6
+    "Short",    "-",        "-",        "High",     "Low",      "Medium", 0.85   % R7
+    "Short",    "-",        "-",        "High",     "Moderate", "Medium", 0.85   % R8
+    "Short",    "Moderate", "-",        "Moderate", "Low",      "Medium", 0.85   % R9
+    "Short",    "Moderate", "-",        "Moderate", "Moderate", "Medium", 0.85   % R10
+    % Block B: moderate sleep, pressure gates study load (brief; Steare et al. 2023)
+    "Moderate", "-",        "-",        "Low",      "Low",      "Medium", 0.85   % R11
+    "Moderate", "-",        "-",        "Moderate", "Low",      "Medium", 0.85   % R12
+    "Moderate", "-",        "-",        "High",     "Low",      "Low",    0.70   % R13
+    "Moderate", "-",        "-",        "-",        "Moderate", "Medium", 0.85   % R14
+    "Moderate", "-",        "Light",    "-",        "High",     "Medium", 0.85   % R15
+    "Moderate", "Low",      "Moderate", "-",        "High",     "Medium", 0.85   % R16
+    "Moderate", "Moderate", "Moderate", "-",        "High",     "Medium", 0.85   % R17
+    "Moderate", "High",     "Moderate", "-",        "High",     "High",   0.70   % R18
+    "Moderate", "-",        "Heavy",    "-",        "High",     "High",   1.00   % R19
+    % Block C: long sleep (Hirshkowitz et al. 2015; Chandler et al. 2024)
+    "Long",     "-",        "-",        "-",        "High",     "Medium", 0.70   % R20
+    "Long",     "Low",      "-",        "-",        "Low",      "Low",    1.00   % R21
+    "Long",     "Low",      "-",        "-",        "Moderate", "Low",    0.85   % R22
+    "Long",     "-",        "-",        "High",     "Low",      "Low",    0.85   % R23
+    "Long",     "-",        "-",        "High",     "Moderate", "Low",    0.85   % R24
+    "Long",     "Moderate", "-",        "Low",      "-",        "Medium", 0.85   % R25
+    "Long",     "Moderate", "-",        "Moderate", "-",        "Medium", 0.85   % R26
+    "Long",     "High",     "-",        "Low",      "-",        "Medium", 1.00   % R27
+    "Long",     "High",     "-",        "Moderate", "-",        "Medium", 0.85   % R28
+    };
+
+nIn = numel(fis.Inputs);
+ruleMatrix = zeros(size(rules, 1), nIn + 3);   % [inputs output weight connection]
+for r = 1:size(rules, 1)
+    for i = 1:nIn
+        ruleMatrix(r, i) = labelIndex(fis.Inputs(i), rules{r, i});
+    end
+    ruleMatrix(r, nIn + 1) = labelIndex(fis.Outputs(1), rules{r, nIn + 1});
+    ruleMatrix(r, nIn + 2) = rules{r, nIn + 2};   % degree of support (rule weight)
+    ruleMatrix(r, nIn + 3) = 1;                   % 1 = AND (conjunctive)
+end
+fis = addRule(fis, ruleMatrix);
+
 %% 4. Save the inspectable FIS file
 fisDir = fullfile(here, "fis");
 if ~isfolder(fisDir)
@@ -66,7 +116,8 @@ if ~isfolder(fisDir)
 end
 fisFile = fullfile(fisDir, "student_stress.fis");
 writeFIS(fis, fisFile);
-fprintf("Wrote %s (%d inputs, %d rules)\n", fisFile, numel(fis.Inputs), numel(fis.Rules));
+fprintf("Wrote %s (%d inputs, %d rules)\n", fisFile, nIn, numel(fis.Rules));
+disp(showrule(fis));
 
 %% =====================================================================
 function fis = addLabels(fis, varName, labels)
@@ -78,5 +129,18 @@ for j = 1:size(labels, 1)
     else
         fis = addMF(fis, varName, "trapmf", p, "Name", labels{j, 1});
     end
+end
+end
+
+function idx = labelIndex(var, label)
+% Returns the index of a label within a variable (0 for "-", don't care).
+if label == "-"
+    idx = 0;
+    return
+end
+names = string({var.MembershipFunctions.Name});
+idx = find(names == label, 1);
+if isempty(idx)
+    error("build_fis:unknownLabel", "Unknown label '%s' for variable '%s'.", label, var.Name);
 end
 end
