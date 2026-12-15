@@ -1,0 +1,146 @@
+FIS 'student_stress': 5 inputs, 1 outputs, 28 rules
+And=min Or=max Imp=min Agg=max Defuzz=centroid
+
+== Check 1: fuzzy partition (1001-point grid) ==
+  SleepDuration     max|sum mu - 1| = 0.00e+00  PASS
+  ScreenTime        max|sum mu - 1| = 0.00e+00  PASS
+  StudyLoad         max|sum mu - 1| = 0.00e+00  PASS
+  PhysicalActivity  max|sum mu - 1| = 2.22e-16  PASS
+  AcademicPressure  max|sum mu - 1| = 0.00e+00  PASS
+  StressLevel       max|sum mu - 1| = 0.00e+00  PASS
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_all_variables.png
+
+== Check 2: rule base audit over all 3^5 label combinations ==
+  rules: 28 (max 35), all conjunctive: PASS
+  premise lengths: 2 -> 3, 3 -> 20, 4 -> 5, 5 -> 0
+  consequents: Low 5, Medium 17, High 6; weights: [0.7 0.85 1]
+  covered combinations: 243 / 243  PASS
+  combinations matched by 1 rule: 210, by 2 rules: 33, by 3+: 0
+  conflicting combinations (different consequents): 0  PASS
+  monotonicity violations (more risk -> less stress): 0  PASS
+  stress class of the 243 cells: Low 39, Medium 147, High 57
+1. If (SleepDuration is Short) and (ScreenTime is High) and (PhysicalActivity is Low) then (StressLevel is High) (1)                                                  
+2. If (SleepDuration is Short) and (ScreenTime is High) and (PhysicalActivity is Moderate) then (StressLevel is High) (0.85)                                          
+3. If (SleepDuration is Short) and (ScreenTime is Moderate) and (PhysicalActivity is Low) then (StressLevel is High) (0.7)                                            
+4. If (SleepDuration is Short) and (AcademicPressure is High) then (StressLevel is High) (0.85)                                                                       
+5. If (SleepDuration is Short) and (ScreenTime is Low) and (AcademicPressure is Low) then (StressLevel is Medium) (1)                                                 
+6. If (SleepDuration is Short) and (ScreenTime is Low) and (AcademicPressure is Moderate) then (StressLevel is Medium) (0.85)                                         
+7. If (SleepDuration is Short) and (PhysicalActivity is High) and (AcademicPressure is Low) then (StressLevel is Medium) (0.85)                                       
+8. If (SleepDuration is Short) and (PhysicalActivity is High) and (AcademicPressure is Moderate) then (StressLevel is Medium) (0.85)                                  
+9. If (SleepDuration is Short) and (ScreenTime is Moderate) and (PhysicalActivity is Moderate) and (AcademicPressure is Low) then (StressLevel is Medium) (0.85)      
+10. If (SleepDuration is Short) and (ScreenTime is Moderate) and (PhysicalActivity is Moderate) and (AcademicPressure is Moderate) then (StressLevel is Medium) (0.85)
+11. If (SleepDuration is Moderate) and (PhysicalActivity is Low) and (AcademicPressure is Low) then (StressLevel is Medium) (0.85)                                    
+12. If (SleepDuration is Moderate) and (PhysicalActivity is Moderate) and (AcademicPressure is Low) then (StressLevel is Medium) (0.85)                               
+13. If (SleepDuration is Moderate) and (PhysicalActivity is High) and (AcademicPressure is Low) then (StressLevel is Low) (0.7)                                       
+14. If (SleepDuration is Moderate) and (AcademicPressure is Moderate) then (StressLevel is Medium) (0.85)                                                             
+15. If (SleepDuration is Moderate) and (StudyLoad is Light) and (AcademicPressure is High) then (StressLevel is Medium) (0.85)                                        
+16. If (SleepDuration is Moderate) and (ScreenTime is Low) and (StudyLoad is Moderate) and (AcademicPressure is High) then (StressLevel is Medium) (0.85)             
+17. If (SleepDuration is Moderate) and (ScreenTime is Moderate) and (StudyLoad is Moderate) and (AcademicPressure is High) then (StressLevel is Medium) (0.85)        
+18. If (SleepDuration is Moderate) and (ScreenTime is High) and (StudyLoad is Moderate) and (AcademicPressure is High) then (StressLevel is High) (0.7)               
+19. If (SleepDuration is Moderate) and (StudyLoad is Heavy) and (AcademicPressure is High) then (StressLevel is High) (1)                                             
+20. If (SleepDuration is Long) and (AcademicPressure is High) then (StressLevel is Medium) (0.7)                                                                      
+21. If (SleepDuration is Long) and (ScreenTime is Low) and (AcademicPressure is Low) then (StressLevel is Low) (1)                                                    
+22. If (SleepDuration is Long) and (ScreenTime is Low) and (AcademicPressure is Moderate) then (StressLevel is Low) (0.85)                                            
+23. If (SleepDuration is Long) and (PhysicalActivity is High) and (AcademicPressure is Low) then (StressLevel is Low) (0.85)                                          
+24. If (SleepDuration is Long) and (PhysicalActivity is High) and (AcademicPressure is Moderate) then (StressLevel is Low) (0.85)                                     
+25. If (SleepDuration is Long) and (ScreenTime is Moderate) and (PhysicalActivity is Low) then (StressLevel is Medium) (0.85)                                         
+26. If (SleepDuration is Long) and (ScreenTime is Moderate) and (PhysicalActivity is Moderate) then (StressLevel is Medium) (0.85)                                    
+27. If (SleepDuration is Long) and (ScreenTime is High) and (PhysicalActivity is Low) then (StressLevel is Medium) (1)                                                
+28. If (SleepDuration is Long) and (ScreenTime is High) and (PhysicalActivity is Moderate) then (StressLevel is Medium) (0.85)                                        
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task2/coverage_map.png
+
+== Check 3: structure and rule surfaces ==
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/fis_structure.png
+  surf_sleep_screen.png                  z in [19.9, 80.1]
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_sleep_screen.png
+  surf_pressure_study_modsleep.png       z in [20.7, 80.8]
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_pressure_study_modsleep.png
+  surf_pressure_study_longsleep.png      z in [19.2, 50.0]
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_pressure_study_longsleep.png
+  surf_screen_activity_shortsleep.png    z in [50.0, 80.8]
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_screen_activity_shortsleep.png
+  surf_screen_activity_longsleep.png     z in [19.9, 50.0]
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_screen_activity_longsleep.png
+  surf_sleep_pressure.png                z in [19.2, 80.1]
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_sleep_pressure.png
+
+== Check 4: test students vs expected values ==
+
+  Student 1: input [8 2.9 16.8 240 2]
+    SleepDuration     Long=1
+    ScreenTime        Low=1
+    StudyLoad         Light=1
+    PhysicalActivity  High=1
+    AcademicPressure  Low=1
+    R21 antecedent 1.0000 x weight 1.00 = 1.0000 -> Low
+    R23 antecedent 1.0000 x weight 0.85 = 0.8500 -> Low
+    centroid 19.1842 (expected 19.1842) PASS | bisector 18.00 PASS | mom 12.50 PASS | label Low
+    firing strengths and memberships vs expected: PASS
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student1_inference.png
+
+  Student 2: input [4 7.6 53.9 30 9]
+    SleepDuration     Short=1
+    ScreenTime        Moderate=0.2, High=0.8
+    StudyLoad         Heavy=1
+    PhysicalActivity  Low=1
+    AcademicPressure  High=1
+    R1  antecedent 0.8000 x weight 1.00 = 0.8000 -> High
+    R3  antecedent 0.2000 x weight 0.70 = 0.1400 -> High
+    R4  antecedent 1.0000 x weight 0.85 = 0.8500 -> High
+    centroid 80.0927 (expected 80.0927) PASS | bisector 81.00 PASS | mom 86.00 PASS | label High
+    firing strengths and memberships vs expected: PASS
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student2_inference.png
+
+  Student 3: input [6 7 39 112.5 6.25]
+    SleepDuration     Short=0.5, Moderate=0.5
+    ScreenTime        Moderate=0.5, High=0.5
+    StudyLoad         Moderate=0.5, Heavy=0.5
+    PhysicalActivity  Low=0.5, Moderate=0.5
+    AcademicPressure  Moderate=0.5, High=0.5
+    R1  antecedent 0.5000 x weight 1.00 = 0.5000 -> High
+    R2  antecedent 0.5000 x weight 0.85 = 0.4250 -> High
+    R3  antecedent 0.5000 x weight 0.70 = 0.3500 -> High
+    R4  antecedent 0.5000 x weight 0.85 = 0.4250 -> High
+    R10 antecedent 0.5000 x weight 0.85 = 0.4250 -> Medium
+    R14 antecedent 0.5000 x weight 0.85 = 0.4250 -> Medium
+    R17 antecedent 0.5000 x weight 0.85 = 0.4250 -> Medium
+    R18 antecedent 0.5000 x weight 0.70 = 0.3500 -> High
+    R19 antecedent 0.5000 x weight 1.00 = 0.5000 -> High
+    centroid 66.7430 (expected 66.7430) PASS | bisector 68.00 PASS | mom 81.50 PASS | label High
+    firing strengths and memberships vs expected: PASS
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student3_inference.png
+
+  Student 4: input [7.2 11.4 46 200 3.5]
+    SleepDuration     Moderate=0.3, Long=0.7
+    ScreenTime        High=1
+    StudyLoad         Heavy=1
+    PhysicalActivity  Moderate=0.3333, High=0.6667
+    AcademicPressure  Low=0.6, Moderate=0.4
+    R12 antecedent 0.3000 x weight 0.85 = 0.2550 -> Medium
+    R13 antecedent 0.3000 x weight 0.70 = 0.2100 -> Low
+    R14 antecedent 0.3000 x weight 0.85 = 0.2550 -> Medium
+    R23 antecedent 0.6000 x weight 0.85 = 0.5100 -> Low
+    R24 antecedent 0.4000 x weight 0.85 = 0.3400 -> Low
+    R28 antecedent 0.3333 x weight 0.85 = 0.2833 -> Medium
+    centroid 30.6292 (expected 30.6292) PASS | bisector 29.00 PASS | mom 18.50 PASS | label Low
+    firing strengths and memberships vs expected: PASS
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student4_inference.png
+
+  MATLAB convention detected: ruleFiring = weight * min(memberships)
+
+== Check 4b: what-if variants used in the discussion ==
+  variant 4a  [7.2 11.4 46 200 8] -> 61.5218 Medium (expected 61.5218 Medium) PASS
+  variant 4b  [7.2 11.4 46 75 3.5] -> 50.0000 Medium (expected 50.0000 Medium) PASS
+  variant 2a  [4 7.6 53.9 225 9] -> 80.0927 High (expected 80.0927 High) PASS
+  variant 2b  [4 7.6 53.9 225 2] -> 50.0000 Medium (expected 50.0000 Medium) PASS
+  variant 3a  [6 7 39 112.5 2] -> 66.7430 High (expected 66.7430 High) PASS
+
+== Check 4c: 500 dataset students (PA No/Yes -> 75/225 min, AP Low/Medium/High -> 2/5/8) ==
+  max |centroid - expected| = 4.86e-11  PASS
+  agreement with dataset labels: 310 / 500
+  confusion (rows = dataset label, cols = FIS label):
+    Low       42   16    2
+    Medium    60  199   79
+    High       0   33   69
+
+== Summary: 0 failed check(s) ==
