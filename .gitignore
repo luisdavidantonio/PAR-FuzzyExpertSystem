@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+._*
+
+# MATLAB
+*.asv
+*.m~
+*.mex*
+slprj/
+*.autosave
+
+# LaTeX build files (report/main.pdf is tracked on purpose)
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+
+# Python
+__pycache__/
+*.pyc
+
+# Submission bundles
+submission/*.zip
