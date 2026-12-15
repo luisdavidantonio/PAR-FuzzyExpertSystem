@@ -273,7 +273,11 @@ for s = 1:height(S)
     for i = 1:nIn
         names = string({fis.Inputs(i).MembershipFunctions.Name});
         nz = find(mu{i} > 0);
-        fprintf("    %-17s %s\n", fis.Inputs(i).Name, strjoin(compose("%s=%.4g", names(nz), mu{i}(nz)), ", "));
+        parts = strings(1, numel(nz));
+        for k = 1:numel(nz)
+            parts(k) = sprintf("%s=%.4g", names(nz(k)), mu{i}(nz(k)));
+        end
+        fprintf("    %-17s %s\n", fis.Inputs(i).Name, strjoin(parts, ", "));
     end
     act = find(weighted > 0);
     for r = act'
