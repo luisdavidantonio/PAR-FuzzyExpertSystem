@@ -203,7 +203,8 @@ $\mu_i(x)+\mu_{i+1}(x)=\frac{d_i-x}{d_i-c_i}+\frac{x-c_i}{d_i-c_i}=1$, while in 
 label equals 1. The three sets are therefore normal and convex and form a strong (Ruspini) partition,
 $\sum_{i=1}^{3}\mu_i(x)=1$ for every $x$ in the universe \citep{ruspini1969}. Check~1 of
 \var{validate\_and\_test.m} confirms it numerically: on a 1{,}001-point grid the maximum of
-$|\sum_i\mu_i(x)-1|$ is 0 for all six variables (dashed line in Figure~\ref{fig:mf}). A practical
+$|\sum_i\mu_i(x)-1|$ is 0 for five variables and $2.2\times10^{-16}$, one floating-point rounding
+error, for \var{PhysicalActivity} (dashed line in Figure~\ref{fig:mf}). A practical
 consequence is that every crisp input activates one label fully or two adjacent labels with
 complementary degrees, never more.
 
@@ -346,7 +347,7 @@ $0.5\times0.70=0.35$. No input in the domain can leave the system without an act
 \includegraphics[width=0.93\textwidth]{task2/coverage_map.png}
 \caption{Coverage map of the rule base. Each of the 243 cells is one combination of input labels
 (rows: sleep S, screen T, activity A; columns: pressure P, study load L), coloured by the concluded
-stress label; the text gives the rules that match it.}
+stress label (light blue Low, medium blue Medium, dark blue High); the text gives the rules that match it.}
 \label{fig:coverage}
 \end{figure}
 
@@ -522,7 +523,13 @@ also loaded the \var{.fis} file in the GNU Octave fuzzy logic toolkit: on the 50
 agree within $10^{-12}$ once the same integration rule is used. Finally, \var{validate\_and\_test.m}
 compares every number reported in Section~\ref{sec:tests} (memberships, firing strengths and the three
 defuzzified outputs) and all 500 dataset outputs with the values in \var{matlab/expected/}, and
-reports PASS or FAIL for each.
+reports PASS or FAIL for each. In MATLAB R2026b every check passes (log in
+\var{matlab/results/validation\_log.txt}). For the four students the antecedent degrees, firing
+strengths, centroids, bisectors and mom values agree with the mirror to the 10 decimals stored; the
+five what-if centroids agree within the $10^{-6}$ tolerance of the check, and the 500 dataset
+centroids differ by at most $4.9\times10^{-11}$, the rounding of the stored values. MATLAB's
+\var{ruleFiring} output already includes the rule weight (weight $\times$ minimum), the convention
+used in all tables of this report.
 
 %% ===================================================================== 5
 \section{Task 4: test cases, results and discussion}
