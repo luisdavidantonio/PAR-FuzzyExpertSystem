@@ -64,6 +64,6 @@ Student 1: [8.0 2.9 16.8 240 2]      Student 2: [4.0 7.6 53.9 30 9]
 Student 3: [6.0 7.0 39.0 112.5 6.25] Student 4: [7.2 11.4 46.0 200 3.5]
 ```
 
-Optional screenshot for the report: save a capture of Fuzzy Logic Designer as
-`report/figures/task3/designer_screenshot.png`. `main.tex` includes it automatically when the file
-exists (one extra figure, the report stays under 25 pages).
+`report/figures/task3/designer_screenshot.png` is a capture of Fuzzy Logic Designer with
+`fis/student_stress.fis` loaded, shown as a figure in Section 4.1 of the report. To refresh it, open
+the app with the command above (light theme) and replace the file.

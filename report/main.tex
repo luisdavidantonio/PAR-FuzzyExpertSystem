@@ -374,7 +374,9 @@ writeFIS(fis, "fis/student_stress.fis");
 \end{lstlisting}
 
 \noindent After the file is saved and read back, MATLAB names the system after the file
-(\var{student\_stress}), which is the name shown in Figure~\ref{fig:structure}.
+(\var{student\_stress}), which is the name shown in Figures~\ref{fig:structure}
+and~\ref{fig:designer}. Figure~\ref{fig:designer} shows the file loaded in Fuzzy Logic Designer, whose
+property panel confirms the settings of Table~\ref{tab:config}.
 
 \begin{table}[ht]
 \centering\small
@@ -396,21 +398,21 @@ Output samples & 101 & MATLAB default; one sample per index point. \\
 \end{tabularx}
 \end{table}
 
-\begin{figure}[ht]
+% Both views of the system share one float page, so the surfaces figure stays next to its text.
+\begin{figure}[p]
 \centering
 % trim: drop plotfis's bottom title line, which repeats the caption
-\includegraphics[width=0.78\textwidth, trim=0 22bp 0 0, clip]{task3/fis_structure.png}
+\includegraphics[width=0.7\textwidth, trim=0 22bp 0 0, clip]{task3/fis_structure.png}
 \caption{Structure of the system (\var{plotfis}): five inputs with three labels each, \vNumRules{}
 Mamdani rules and one output.}
 \label{fig:structure}
-\end{figure}
 
-\IfFileExists{figures/task3/designer_screenshot.png}{%
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.9\textwidth]{task3/designer_screenshot.png}
-\caption{The system opened in MATLAB's Fuzzy Logic Designer.}
-\end{figure}}{}
+\vspace{2em}
+\includegraphics[width=\textwidth]{task3/designer_screenshot.png}
+\caption{The system opened in MATLAB's Fuzzy Logic Designer: the five inputs, the Mamdani block with
+\vNumRules{} rules and the output, with the inference methods listed on the right.}
+\label{fig:designer}
+\end{figure}
 
 \subsection{Choice of the defuzzification method}
 \label{sec:defuzz}
