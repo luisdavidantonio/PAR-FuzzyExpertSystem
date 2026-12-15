@@ -22,7 +22,7 @@ end
 
 %% 1. Inference engine (Task 3): Mamdani, min t-norm, max t-conorm
 fis = mamfis( ...
-    "Name", "StudentStressFES", ...
+    "Name", "StudentStressFES", ...   % after writeFIS/readfis MATLAB uses the file name
     "AndMethod", "min", ...            % t-norm for conjunctive premises
     "OrMethod", "max", ...             % t-conorm (unused: AND-only rules)
     "ImplicationMethod", "min", ...    % clip each consequent at its firing strength
