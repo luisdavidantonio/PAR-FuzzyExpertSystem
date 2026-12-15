@@ -203,6 +203,7 @@ plotfis(fis);
 if gcf ~= fig
     close(fig);   % plotfis opened its own figure
 end
+set(findall(gcf, "Type", "text"), "Interpreter", "none");   % keep the "_" in student_stress
 exportFigure(gcf, fullfile(figRoot, "task3", "fis_structure.png"));
 
 surfaces = {
@@ -345,9 +346,25 @@ end
 %% =====================================================================
 function fig = newFigure(w, h)
 fig = figure("Visible", "off", "Units", "inches", "Position", [1 1 w h], "Color", "w");
+useLightTheme(fig);
+end
+
+function useLightTheme(fig)
+% The figures go into a report printed on white paper, so they use the
+% light theme even when MATLAB runs with a dark desktop theme (R2025a+).
+try
+    theme(fig, "light");
+catch
+    try
+        fig.Theme = "light";
+    catch
+        % release without figure themes: figures are already light
+    end
+end
 end
 
 function exportFigure(fig, file)
+useLightTheme(fig);
 exportgraphics(fig, file, "Resolution", 200);
 close(fig);
 fprintf("  exported %s\n", file);
@@ -458,7 +475,8 @@ ax.YDir = "reverse";
 ax.YTick = 1:numel(act);
 ax.YTickLabel = compose("R%d", act);
 ax.FontSize = 7;
-xlim(ax, [0 1]);
+xlim(ax, [0 1.18]);   % room for the value label of a bar at 1
+ax.XTick = 0:0.2:1;
 ylim(ax, [0.4 numel(act) + 0.6]);
 xlabel(ax, "firing strength (weight x min)");
 
@@ -487,7 +505,7 @@ xlim(ax, outVar.Range);
 ylim(ax, [0 1.15]);
 ax.FontSize = 7;
 xlabel(ax, outVar.Name);
-legend(ax, "Location", "northeast", "FontSize", 6, "Box", "off");
+legend(ax, "Location", "eastoutside", "FontSize", 6, "Box", "off");
 exportFigure(fig, file);
 end
 
