@@ -203,7 +203,7 @@ plotfis(fis);
 if gcf ~= fig
     close(fig);   % plotfis opened its own figure
 end
-set(findall(gcf, "Type", "text"), "Interpreter", "none");   % keep the "_" in student_stress
+set(findall(gcf, "-property", "Interpreter"), "Interpreter", "none");   % keep the "_" in student_stress
 exportFigure(gcf, fullfile(figRoot, "task3", "fis_structure.png"));
 
 surfaces = {
@@ -221,7 +221,7 @@ for k = 1:size(surfaces, 1)
     fprintf("  %-38s z in [%.1f, %.1f]\n", surfaces{k, 1}, min(Z(:)), max(Z(:)));
     fig = newFigure(3.4, 2.9);
     ax = axes(fig);
-    surf(ax, X, Y, Z);
+    surf(ax, X, Y, Z, "EdgeAlpha", 0.3);   % light mesh: steep faces stay readable
     colormap(ax, parula);
     clim(ax, [0 100]);
     zlim(ax, [0 100]);
@@ -439,6 +439,7 @@ end
 function studentFigure(fis, x, mu, firing, cons, ruleOut, aggOut, y, crisp, stressColors, labelColors, file)
 fig = newFigure(7.0, 4.4);
 tl = tiledlayout(fig, 2, 6, "TileSpacing", "compact", "Padding", "compact");
+short = ["Sleep" "Screen" "Study" "Activity" "Pressure"];   % full names overlap in narrow tiles
 for i = 1:numel(fis.Inputs)
     ax = nexttile(tl, i);
     xs = linspace(fis.Inputs(i).Range(1), fis.Inputs(i).Range(2), 501);
@@ -456,7 +457,7 @@ for i = 1:numel(fis.Inputs)
     ylim(ax, [0 1.08]);
     xlim(ax, fis.Inputs(i).Range);
     ax.FontSize = 6;
-    xlabel(ax, sprintf("%s = %g", fis.Inputs(i).Name, x(i)), "FontSize", 6.5, "Interpreter", "none");
+    xlabel(ax, sprintf("%s = %g", short(i), x(i)), "FontSize", 6.5, "Interpreter", "none");
 end
 ax = nexttile(tl, 6);
 axis(ax, "off");
