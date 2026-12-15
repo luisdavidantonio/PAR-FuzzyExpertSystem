@@ -4,10 +4,10 @@
 Why this exists: the MATLAB scripts in ../matlab are the deliverable, but a
 second implementation lets us (1) design and audit the rule base without a
 MATLAB licence, (2) produce the expected numbers that matlab/validate_and_test.m
-compares against, and (3) render preview figures so the report compiles before
-MATLAB has been run. Every figure written here carries a small "Python
-preview" tag; running matlab/validate_and_test.m overwrites them with the
-MATLAB exports.
+compares against and the LaTeX tables of the report, and (3) on request, render
+preview figures and the .fis file on a machine without MATLAB. Previews carry
+a small "Python preview" tag and replace the MATLAB exports, so they are not
+written by default.
 
 The single source of truth is matlab/build_fis.m: this script parses its
 variable and rule tables, so the two can never silently diverge.
@@ -18,8 +18,10 @@ implication, max aggregation, 101 output sample points, and the defuzz.m
 formulas for centroid, bisector and mom.
 
 Usage:
-    python3 tools/fis_mirror.py            # everything
+    python3 tools/fis_mirror.py            # audits, expected values, LaTeX tables
     python3 tools/fis_mirror.py checks     # audits only, no files written
+    python3 tools/fis_mirror.py previews   # also .fis and preview figures
+                                           # (overwrites the MATLAB outputs)
 """
 from __future__ import annotations
 
@@ -316,14 +318,18 @@ def main(argv):
     print(f"dataset agreement: {agree}/{len(ds)}")
     if argv[1:2] == ["checks"]:
         return
-    write_fis(spec)
+    # MATLAB (build_fis.m, validate_and_test.m) writes the .fis file and the
+    # figures; the mirror only replaces them when asked for previews.
+    previews = argv[1:2] == ["previews"]
+    if previews:
+        write_fis(spec)
     write_expected(spec, results, ds)
     summary = {"partition": part, "coverage_hist": dict(hist), "conflicts": len(conflicts),
                "uncovered": len(uncovered), "monotonicity_violations": len(mono),
                "lengths": dict(lengths), "dataset_agreement": agree}
     (EXPECTED_DIR / "audit_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     import report_assets  # noqa: E402  (figures and LaTeX tables)
-    report_assets.build_all(spec, cov, results, ds, preds)
+    report_assets.build_all(spec, cov, results, ds, preds, previews=previews)
 
 
 if __name__ == "__main__":

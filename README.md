@@ -64,20 +64,21 @@ Build the report (TeX Live, `pdflatex` + `bibtex`):
 make -C report
 ```
 
-## About the Python mirror and the preview figures
+## About the Python mirror
 
-The repository was prepared in an environment without MATLAB. `tools/fis_mirror.py` is an
-independent re-implementation of MATLAB's Mamdani inference that parses the tables in
-`matlab/build_fis.m`, so `build_fis.m` stays the only definition of the system. It was used to
-design and audit the rule base, to generate `matlab/expected/*.csv` (the values the MATLAB script
-checks against), the LaTeX tables in `report/tables/`, and preview versions of the figures. Every
-preview figure carries a small grey "Python preview" tag in its corner and is overwritten by the
-MATLAB run. The `.fis` file was also evaluated with the GNU Octave fuzzy logic toolkit: on 504
-inputs Octave and the mirror agree to 1e-12 when they use the same integration rule.
+`tools/fis_mirror.py` is an independent re-implementation of MATLAB's Mamdani inference that parses
+the tables in `matlab/build_fis.m`, so `build_fis.m` stays the only definition of the system. It was
+used to design and audit the rule base, and it writes `matlab/expected/*.csv` (the values the MATLAB
+script checks against) and the LaTeX tables in `report/tables/`. The `.fis` file and every figure
+in `report/figures/` come from MATLAB R2026b, where all checks pass
+(`matlab/results/validation_log.txt`). The `.fis` file was also evaluated with the GNU Octave fuzzy
+logic toolkit: on 504 inputs Octave and the mirror agree to 1e-12 when they use the same integration
+rule.
 
 ```bash
-python3 tools/fis_mirror.py          # regenerate .fis, expected values, tables and previews
-python3 tools/fis_mirror.py checks   # audits only
+python3 tools/fis_mirror.py            # audits, expected values and LaTeX tables
+python3 tools/fis_mirror.py checks     # audits only, no files written
+python3 tools/fis_mirror.py previews   # also the .fis and preview figures (replaces MATLAB's)
 ```
 
 Requirements: Python 3.10+, `numpy`, `matplotlib`.
