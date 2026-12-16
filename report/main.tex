@@ -129,7 +129,7 @@ interactively in Fuzzy Logic Designer).
 \subsection{Selection of the five input variables}
 
 We selected the inputs with three criteria: (i) documented relevance for student stress in the data
-or in the literature, (ii) different reference scales and units, as required by the brief, and
+or in the literature, (ii) distinct natural scales and units that reflect how each factor is measured, and
 (iii) the possibility of writing \emph{conditional} rules, in which one variable changes the effect of
 another.
 
@@ -143,7 +143,7 @@ variable of the dataset rule and the focus of \citet{chandler2024}.
 \item \textbf{\var{StudyLoad}} (h/week, $[14,56]$): \var{study\_hours}$\,\times 7$. Expressing the load
 per week gives the variable its own unit and lets us anchor the labels on the European workload norm
 of 1{,}500 to 1{,}800 hours per academic year \citep{ects2015}, that is, 37.5 to 45 h/week over 40 weeks.
-It is the variable of the conditional example in the brief.
+Its stress impact depends conditionally on academic pressure.
 \item \textbf{\var{PhysicalActivity}} (min/week, $[0,300]$): the binary \var{physical\_activity} is
 re-expressed on the scale of the WHO recommendation of 150 to 300 min/week of moderate activity
 \citep{who2020}. A graded scale lets the system accept real measurements; for the dataset rows we map
@@ -157,9 +157,9 @@ levels map to 2, 5 and 8, the centres of the three label cores.
 \noindent \textbf{Excluded columns.} \var{student\_id} is an identifier; \var{gender} is nominal with no
 natural order and no documented direction of effect; \var{age} spans only 18 to 25 years and has the
 same mean in the three classes (21.5 for Low, 21.6 for Medium, 21.4 for High); \var{caffeine\_intake} also has practically the same mean in every
-class (1.96 to 2.00 cups) and, unlike study load and physical activity, plays no role in the brief or in
-its reference \citep{chandler2024}. With caffeine replaced, both moderators of the brief can enter the
-system within the limit of five inputs.
+class (1.96 to 2.00 cups) and, unlike study load and physical activity, does not act as a documented
+moderator in \citet{chandler2024}. Excluding caffeine keeps the system compact at five inputs while
+retaining both conditional moderators.
 
 \subsection{Fuzzy sets and their justification}
 
@@ -167,7 +167,7 @@ All variables use three labels: enough for ``low, medium, high'' reasoning and s
 the rule base below 35 rules ($3^5=243$ combinations). Each variable is built with the same template: a
 left shoulder trapezoid, a central triangle and a right shoulder trapezoid, whose 0.5 crossover points
 are placed at thresholds taken from the data or from guidelines. Table~\ref{tab:mf} lists the
-parameters in the $(a,b,c,d)$ notation of the brief; a triangle has $b=c$ and is entered in MATLAB as
+parameters in standard $(a,b,c,d)$ trapezoidal notation; a triangle has $b=c$ and is entered in MATLAB as
 \var{trimf([a b d])}, a trapezoid as \var{trapmf([a b c d])}.
 
 \begin{table}[ht]
@@ -205,7 +205,7 @@ recommended band.}{task1/mf_PhysicalActivity.png}
 crossovers at 3.75 and 6.25.}{task1/mf_AcademicPressure.png}
 
 \vspace{0.05em}\noindent\rule{\textwidth}{0.4pt}\par\vspace{0.15em}
-\varrow{\textbf{\var{StressLevel}} (output, 0 to 100 index): three required labels Low
+\varrow{\textbf{\var{StressLevel}} (output, 0 to 100 index): three linguistic labels Low
 $(0,0,25,50)$, Medium $(25,50,50,75)$ and High $(50,75,100,100)$, built with the same template.
 Reading a crisp output as the label of largest membership gives boundaries at 37.5 (Low/Medium)
 and 62.5 (Medium/High).}{task1/mf_StressLevel.png}
@@ -259,7 +259,7 @@ H & \citet{hirshkowitz2015} & 7 to 9\,h recommended for young adults: long sleep
 R24). \\
 W & \citet{who2020} & 150 to 300 min/week of activity: sufficient activity as a protective factor
 (R13). \\
-B & Assignment brief & The effect of study hours is larger under high academic pressure: study load only
+B & Problem specification & The effect of study hours is larger under high academic pressure: study load only
 appears in rules with high pressure (R15 to R19). \\
 X & Our extrapolation & Cells not directly observed in any source, reasoned from the findings above
 with the help of an LLM assistant \citep{anthropic2026} and then reviewed by us (R3, R13, R18, R20). \\
@@ -270,16 +270,16 @@ with the help of an LLM assistant \citep{anthropic2026} and then reviewed by us 
 \subsection{Structure of the rule base and conditional relations}
 
 \textbf{Sleep-rooted block organisation.} Sleep is the most consistently documented predictor (D, G), so it is
-the first premise of every rule and splits the base into three blocks. Each block then uses
-\emph{different} variables, which is how the conditional relations requested by the brief are encoded:
+the first premise of every rule and splits the base into three blocks. Each block then draws on
+\emph{different} variables, encoding conditional interactions directly in the rule structure:
 
 \begin{itemize}
 \item \textbf{Block A, short sleep (R1 to R10).} Screen time and activity interact as in
 \citet{chandler2024}: high screen time gives High stress unless activity is high (R1, R2 versus R7,
 R8), and for inactive students even moderate screen time is enough (R3). High pressure alone pushes a
 sleep-deprived student to High (R4). Short sleep never yields Low.
-\item \textbf{Block B, moderate sleep (R11 to R19).} Academic pressure gates the effect of study load,
-exactly the example of the brief: under low or moderate pressure the study load does not appear in any
+\item \textbf{Block B, moderate sleep (R11 to R19).} Academic pressure gates the effect of study load:
+under low or moderate pressure the study load does not appear in any
 rule (R11 to R14); under high pressure it decides between Medium (Light, R15) and High (Heavy, R19),
 with screen time breaking the tie for a Moderate load (R16 to R18). Under low pressure, an active
 student reaches Low (R13).
@@ -378,9 +378,9 @@ Designer, whose property panel confirms every setting in Table~\ref{tab:config}.
 \toprule
 Parameter & Value & Reason \\
 \midrule
-Type & Mamdani & Linguistic consequents that can be read and plotted, as asked in the brief. \\
-AND (t-norm) & \var{min} & Required; a rule is as true as its least satisfied premise. \\
-OR (t-conorm) & \var{max} & Required; unused because every rule is conjunctive. \\
+Type & Mamdani & Produces interpretable linguistic consequents that can be inspected and plotted directly. \\
+AND (t-norm) & \var{min} & Standard Zadeh t-norm; a rule is only as true as its least satisfied premise. \\
+OR (t-conorm) & \var{max} & Dual Zadeh t-conorm paired with \var{min}; unused because all rules are conjunctive. \\
 Implication & \var{min} & Clips each consequent set at the rule's firing strength. \\
 Aggregation & \var{max} & Union of the clipped sets; consistent with the max t-conorm. \\
 Rule weight & 0.70 to 1.00 & Multiplies the firing strength (degree of support). \\
@@ -452,7 +452,7 @@ high screen time, and Medium elsewhere, with transitions centred on the crossove
 
 \surfrow{b}{Moderate sleep: the surface is flat along the study axis at low pressure (Low, R13) and
 at moderate pressure (Medium, R14); only the corner of high pressure and heavy study reaches High
-(R19). This is the conditional effect of study load required by the brief.}
+(R19), demonstrating the conditional gating of study load by academic pressure.}
 {task3/surf_pressure_study_modsleep.png}{Press. $\times$ Study, sleep 6.5 (Screen 3, Act. 225)}
 
 \surfrow{c}{Long sleep: study load has no effect at all and high pressure raises stress only to
@@ -638,7 +638,7 @@ high activity under low pressure. Screen time only enters through R28 (Medium, 0
 study load enters no active rule at all, because study load only matters under high pressure. The
 aggregated set mixes Low (0.51) with Medium (0.283) and the output \vCentD{} is Low, close to the
 Medium boundary. The dataset says Medium because its labels ignore activity; our system expresses the
-buffering of \citet{chandler2024} and the gating of the brief.
+buffering of \citet{chandler2024} and the pressure-gated effect of study load.
 
 \begin{figure}[ht]
 \centering
