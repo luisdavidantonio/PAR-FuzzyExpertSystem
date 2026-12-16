@@ -24,10 +24,10 @@ Only one member of the pair uploads. Deadline: 18/12/2026 (extended from 14/12/2
    - `matlab/validate_and_test.m`
    - `matlab/inspect_fis.m`
    - `matlab/fis/student_stress.fis`
-   - `matlab/expected/` (needed by `validate_and_test.m`)
+   - `matlab/test_cases/` (needed by `validate_and_test.m`)
    - `data/student_stress_sleep_screen.csv` (optional, used only for the dataset check)
 
 ```bash
 zip -r submission/PAR_A3_matlab.zip matlab/build_fis.m matlab/validate_and_test.m matlab/inspect_fis.m \
-    matlab/fis/student_stress.fis matlab/expected data/student_stress_sleep_screen.csv
+    matlab/fis/student_stress.fis matlab/test_cases data/student_stress_sleep_screen.csv
 ```

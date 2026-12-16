@@ -10,7 +10,7 @@ been stable since R2018b to R2020a (`mamfis`, `addInput`, `addMF`, `addRule`, `w
 | `fis/student_stress.fis` | The system in the toolbox's text format, loadable with `readfis` or Fuzzy Logic Designer. |
 | `validate_and_test.m` | Checks 1 to 4 of the report, figure export to `report/figures/`, results to `results/`. |
 | `inspect_fis.m` | Opens the system in the interactive apps and prints the test students. |
-| `expected/` | Reference values from the independent Python mirror (`tools/fis_mirror.py`). |
+| `test_cases/` | Reference values from the independent Python mirror (`tools/fis_mirror.py`). |
 | `results/` | Written by `validate_and_test.m`: `validation_log.txt` and the MATLAB numbers as CSV. |
 
 ## Batch run
@@ -35,7 +35,7 @@ What the log reports:
    monotonicity violations, followed by `showrule` of all rules.
 3. **Check 3**: value range of the six rule surfaces.
 4. **Check 4**: for each student, the non-zero memberships, every active rule (antecedent degree,
-   weight, firing strength), centroid, bisector and mom, all compared with `expected/`. It also
+   weight, firing strength), centroid, bisector and mom, all compared with `test_cases/`. It also
    reports whether this release's `ruleFiring` output includes the rule weight. Check 4b repeats
    the comparison for the what-if variants and Check 4c for all 500 dataset students
    (confusion matrix included).

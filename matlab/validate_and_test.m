@@ -17,7 +17,7 @@
 %   Check 4 (Task 4): the four test students (fuzzified inputs, rule firing,
 %                     centroid / bisector / mom / som / lom), what-if variants, and the
 %                     500 dataset rows (full and neutral moderators), compared
-%                     against matlab/expected/*.csv.
+%                     against matlab/test_cases/*.csv.
 % Figures go to report/figures/task1..task4,
 % numeric results and the console log go to matlab/results/.
 
@@ -28,7 +28,7 @@ end
 root = fileparts(here);
 figRoot = fullfile(root, "report", "figures");
 resDir = fullfile(here, "results");
-expDir = fullfile(here, "expected");
+testDir = fullfile(here, "test_cases");
 fisFile = fullfile(here, "fis", "student_stress.fis");
 outDirs = {fullfile(figRoot, "task1"), fullfile(figRoot, "task2"), fullfile(figRoot, "task3"), ...
     fullfile(figRoot, "task4"), resDir};
@@ -312,8 +312,8 @@ fprintf("  9^5 grid steps: %d, dips: %d (%.1f%%), max dip: %.2f  %s\n", ...
 
 %% Check 4 (Task 4): four test students and the 500 dataset rows
 fprintf("\n== Check 4: test students vs expected values ==\n");
-S = readtable(fullfile(expDir, "expected_students.csv"), "TextType", "string");
-F = readtable(fullfile(expDir, "expected_rule_firing.csv"), "TextType", "string");
+S = readtable(fullfile(testDir, "students.csv"), "TextType", "string");
+F = readtable(fullfile(testDir, "rule_firing.csv"), "TextType", "string");
 inNames = ["sleep" "screen" "study" "activity" "pressure"];
 studentRows = strings(height(S), 1);
 firingRows = strings(0, 1);
@@ -381,7 +381,7 @@ writelines(["student,centroid,bisector,mom,som,lom,label"; studentRows], fullfil
 writelines(["student,rule,antecedent,weight,firing"; firingRows], fullfile(resDir, "rule_firing_matlab.csv"));
 
 fprintf("\n== Check 4b: what-if variants used in the discussion ==\n");
-W = readtable(fullfile(expDir, "expected_whatif.csv"), "TextType", "string");
+W = readtable(fullfile(testDir, "whatif.csv"), "TextType", "string");
 outW = evalfis(fis, W{:, inNames});
 for k = 1:height(W)
     labW = stressLabel(outVar, outW(k));
@@ -392,7 +392,7 @@ for k = 1:height(W)
 end
 
 fprintf("\n== Check 4c: 500 dataset students (PA No/Yes -> 75/225 min, AP Low/Medium/High -> 2/5/8) ==\n");
-D = readtable(fullfile(expDir, "expected_dataset.csv"), "TextType", "string");
+D = readtable(fullfile(testDir, "dataset.csv"), "TextType", "string");
 outD = evalfis(fis, D{:, inNames});
 errD = max(abs(outD - D.centroid));
 labD = strings(height(D), 1);

@@ -17,11 +17,11 @@ if ~isfile(fisFile)
 end
 fis = readfis(fisFile);
 
-expFile = fullfile(here, "expected", "expected_students.csv");
-if ~isfile(expFile)
-    error("inspect_fis:missingExpected", "Expected students file not found at %s.", expFile);
+testFile = fullfile(here, "test_cases", "students.csv");
+if ~isfile(testFile)
+    error("inspect_fis:missingTestCases", "Test case students file not found at %s.", testFile);
 end
-S = readtable(expFile, "TextType", "string");
+S = readtable(testFile, "TextType", "string");
 inNames = ["sleep" "screen" "study" "activity" "pressure"];
 students = S{:, inNames};
 fprintf("Input order: %s\n", strjoin(string({fis.Inputs.Name}), ", "));

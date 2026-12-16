@@ -33,7 +33,7 @@ Key facts (all checked by `matlab/validate_and_test.m`):
 data/        dataset (Kaggle CSV) and its description
 docs/        literature summaries and how each source maps to rules
 matlab/      build_fis.m, validate_and_test.m, inspect_fis.m, fis/student_stress.fis,
-             expected/ (reference values), results/ (written by the MATLAB run)
+             test_cases/ (reference values), results/ (written by the MATLAB run)
 report/      main.tex, references.bib, Makefile, figures/task1..4, tables/ (generated)
 tools/       Python mirror of the MATLAB inference (design, cross-checks, preview figures)
 submission/  upload checklist
@@ -68,7 +68,7 @@ make -C report
 
 `tools/fis_mirror.py` is an independent re-implementation of MATLAB's Mamdani inference that parses
 the tables in `matlab/build_fis.m`, so `build_fis.m` stays the only definition of the system. It was
-used to design and audit the rule base, and it writes `matlab/expected/*.csv` (the values the MATLAB
+used to design and audit the rule base, and it writes `matlab/test_cases/*.csv` (the values the MATLAB
 script checks against) and the LaTeX tables in `report/tables/`. The `.fis` file and every figure
 in `report/figures/` come from MATLAB R2026b, where all checks pass
 (`matlab/results/validation_log.txt`). The `.fis` file was also evaluated with the GNU Octave fuzzy

@@ -38,7 +38,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_SCRIPT = ROOT / "matlab" / "build_fis.m"
 FIS_FILE = ROOT / "matlab" / "fis" / "student_stress.fis"
-EXPECTED_DIR = ROOT / "matlab" / "expected"
+EXPECTED_DIR = ROOT / "matlab" / "test_cases"
 FIG_DIR = ROOT / "report" / "figures"
 TAB_DIR = ROOT / "report" / "tables"
 DATA = ROOT / "data" / "student_stress_sleep_screen.csv"
@@ -275,7 +275,7 @@ def dataset_inputs():
 
 def write_expected(spec, results, ds, ds_results):
     EXPECTED_DIR.mkdir(parents=True, exist_ok=True)
-    with (EXPECTED_DIR / "expected_students.csv").open("w", newline="") as f:
+    with (EXPECTED_DIR / "students.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["student", "sleep", "screen", "study", "activity", "pressure",
                     "centroid", "bisector", "mom", "som", "lom", "label"])
@@ -283,19 +283,19 @@ def write_expected(spec, results, ds, ds_results):
             w.writerow([s["id"], *s["x"], f"{res['centroid']:.10f}", f"{res['bisector']:.10f}",
                         f"{res['mom']:.10f}", f"{res['som']:.10f}", f"{res['lom']:.10f}",
                         crisp_label(spec, res["centroid"])])
-    with (EXPECTED_DIR / "expected_rule_firing.csv").open("w", newline="") as f:
+    with (EXPECTED_DIR / "rule_firing.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["student", "rule", "antecedent", "weight", "firing"])
         for s, res in zip(STUDENTS, results):
             for r, a, fs in zip(spec["rules"], res["ante"], res["firing"]):
                 w.writerow([s["id"], r["id"], f"{a:.10f}", r["weight"], f"{fs:.10f}"])
-    with (EXPECTED_DIR / "expected_whatif.csv").open("w", newline="") as f:
+    with (EXPECTED_DIR / "whatif.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["variant", "sleep", "screen", "study", "activity", "pressure", "centroid", "label"])
         for case, _, x in WHATIF:
             res = evaluate(spec, x)
             w.writerow([case, *x, f"{res['centroid']:.10f}", crisp_label(spec, res["centroid"])])
-    with (EXPECTED_DIR / "expected_dataset.csv").open("w", newline="") as f:
+    with (EXPECTED_DIR / "dataset.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["student_id", "sleep", "screen", "study", "activity", "pressure",
                     "csv_label", "centroid", "label"])
