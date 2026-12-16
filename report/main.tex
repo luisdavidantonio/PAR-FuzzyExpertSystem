@@ -161,12 +161,26 @@ class (1.96 to 2.00 cups) and, unlike study load and physical activity, does not
 moderator in \citet{chandler2024}. Excluding caffeine keeps the system compact at five inputs while
 retaining both conditional moderators.
 
+\noindent \textbf{Discrete-to-continuous mappings.} Mapping binary \var{physical\_activity} (\textit{No}
+to 75, \textit{Yes} to 225 min/week) and ordinal \var{academic\_pressure} (Low/Medium/High to 2/5/8) onto
+the label cores ($\mu=1.0$) avoids injecting artificial fuzziness into discrete CSV records while preserving
+smooth continuous evaluation on real inputs. As a deliberate trade-off, dataset rows never activate the
+intermediate \var{Moderate} activity ramp ($75$ to $225$\,min/week), which we probe directly through
+continuous test cases (Students~3 and~4).
+
 \subsection{Fuzzy sets and their justification}
 
-All variables use three labels: enough for ``low, medium, high'' reasoning and small enough to keep
-the rule base below 35 rules ($3^5=243$ combinations). Each variable is built with the same template: a
-left shoulder trapezoid, a central triangle and a right shoulder trapezoid, whose 0.5 crossover points
-are placed at thresholds taken from the data or from guidelines. Table~\ref{tab:mf} lists the
+\textbf{Granularity and shape.} Every variable uses three labels: fine enough for Low/Medium/High reasoning
+while keeping the combinatorial grid manageable ($3^5=243$ cells versus $5^5=3{,}125$ for five-level
+partitions), and matching the granularity supported by the dataset and cited literature without inventing
+unsupported intermediate cut-offs. We chose piecewise-linear trapezoids and triangles (\var{trapmf},
+\var{trimf}) over Gaussian curves for three reasons: (i) exact analytical compliance with a strong Ruspini
+partition ($\sum_i \mu_i(x)=1$), (ii) finite support, which restricts active firing to at most two adjacent
+terms per variable so all rules can be audited without weak global activation, and (iii) shoulder plateaus,
+which encode saturation directly (for example, 8\,h and 9\,h of sleep are equally \var{Long}). Transition
+widths reflect behavioral variance around each cut-off: sleep transitions span 1\,h around the 6\,h and
+7\,h physiological thresholds, whereas screen time (2\,h), study load (10\,h/week) and physical activity
+(75\,min/week) use wider ramps matching looser daily self-reporting tolerances. Table~\ref{tab:mf} lists the
 parameters in standard $(a,b,c,d)$ trapezoidal notation; a triangle has $b=c$ and is entered in MATLAB as
 \var{trimf([a b d])}, a trapezoid as \var{trapmf([a b c d])}.
 
@@ -267,10 +281,20 @@ with the help of an LLM assistant \citep{anthropic2026} and then reviewed by us 
 \end{tabularx}
 \end{table}
 
+\paragraph{Extrapolated rules (Code X).} Because empirical sources do not cover all 243 input combinations,
+four rules (R3, R13, R18, R20) fill the remaining cells under strict monotonicity and domain bounds: R3
+escalates an inactive short sleeper with moderate screen time to High (consistent with R1 and R9); R13
+rewards WHO-compliant activity under low pressure with Low stress when sleep is Moderate (bridging Blocks~B
+and~C monotonically); R18 breaks the Block~B high-pressure tie when Moderate study combines with High screen
+time (monotone between R17 and R19); and R20 bounds Long sleep under High pressure at Medium because rest
+prevents High stress while academic pressure prevents Low.
+
 \subsection{Structure of the rule base and conditional relations}
 
 \textbf{Sleep-rooted block organisation.} Sleep is the most consistently documented predictor (D, G), so it is
-the first premise of every rule and splits the base into three blocks. Each block then draws on
+the first premise of every rule and splits the base into three blocks. Factoring out conditional irrelevance
+(for instance, \var{StudyLoad} is omitted throughout Blocks~A and~C) compresses the full $3^5=243$ Cartesian
+grid into \vNumRules{} rules, an 88.5\% reduction. Each block then draws on
 \emph{different} variables, encoding conditional interactions directly in the rule structure:
 
 \begin{itemize}
@@ -315,12 +339,20 @@ moderator sits at an intermediate level (e.g.\ R2: moderate activity, not isolat
 in any source (R3, R13, R18, R20).
 \end{itemize}
 
-\begin{table}[p]
-\centering\small
+\noindent \textbf{Where weights affect the output.} Under \var{min} implication and CoA defuzzification, a
+single-consequent \var{Medium} activation produces a centroid fixed at 50.00 for any weight $w>0$ because
+the central triangle is symmetric, whereas clipping an asymmetric shoulder (\var{Low} or \var{High}) shifts
+its centroid slightly inward (for example, \var{High} gives 80.82 at $w=1.00$ versus 80.09 at $w=0.85$).
+Rule weights therefore decide outputs primarily when competing consequents overlap in transition zones, as
+in Student~3.
+
+\begin{table}[t!]
+\centering\footnotesize
+\renewcommand{\arraystretch}{0.95}
 \caption{The \vNumRules{} conjunctive rules (``--'': variable absent from the premise). Len = number of
 premises, $w$ = degree of support, Basis = codes of Table~\ref{tab:sources}.}
 \label{tab:rules}
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}l l l l l l l c c l@{}}
 \toprule
 Rule & Sleep & Screen & Study & Activity & Pressure & $\Rightarrow$ Stress & Len & $w$ & Basis \\
@@ -338,9 +370,10 @@ The results are:
 \begin{itemize}
 \item \textbf{Coverage}: 243 of 243 combinations are matched by at least one rule; \vCombosOne{} by exactly
 one rule and \vCombosTwo{} by two.
-\item \textbf{Consistency}: in the \vCombosTwo{} combinations matched twice, both rules have the same
+\item \textbf{Consistency}: in the \vCombosTwo{} combinations matched twice, both rules agree on the
 consequent (for example R1 and R4 for a short sleeper with high screen time, low activity and high
-pressure: two independent reasons for High). There are 0 conflicting combinations.
+pressure: two independent causal paths to High). Under \var{max} aggregation these overlaps act as
+logical disjunction rather than additive double-counting, yielding 0 conflicting combinations.
 \item \textbf{Monotonicity}: 0 violations over all one-step increases of a risk factor.
 \item \textbf{Class balance}: \vCellsLow{} combinations conclude Low, \vCellsMedium{} Medium and \vCellsHigh{} High.
 \end{itemize}
@@ -351,7 +384,7 @@ $0.5\times0.70=0.35$. No input in the domain can leave the system without an act
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=0.93\textwidth]{task2/coverage_map.png}
+\makebox[\textwidth][c]{\includegraphics[width=1.03\textwidth]{task2/coverage_map.png}}
 \caption{Coverage map of the rule base. Each of the 243 cells is one combination of input labels
 (rows: sleep S, screen T, activity A; columns: pressure P, study load L), coloured by the concluded
 stress label (light blue Low, medium blue Medium, dark blue High); the text gives the rules that match it.}
@@ -390,6 +423,14 @@ Output samples & 101 & MATLAB default; one sample per index point. \\
 \end{tabularx}
 \end{table}
 
+\noindent \textbf{Engine design trade-offs.} Mamdani inference is preferred over Sugeno because fitting
+linear Sugeno consequents requires continuous ground-truth stress measurements absent from the discrete
+synthetic dataset, whereas Mamdani preserves human-readable fuzzy sets and visual rule inspection. For the
+t-norm, \var{min} is chosen over product (\var{prod}) specifically because the rule base mixes two-, three-
+and four-premise rules: on crossover Student~3 ($\mu=0.5$ on every input), \var{prod} penalises longer
+rules exponentially ($0.5^4=0.0625$ for four premises versus $0.5^2=0.25$ for two), biasing inference toward
+shorter rules, whereas \var{min} assigns every active rule antecedent degree $0.5$ regardless of length.
+
 % Both views of the system share one float page, so the surfaces figure stays next to its text.
 \begin{figure}[p]
 \centering
@@ -420,9 +461,12 @@ returns \vMomD{} (som \vSomD, lom \vLomD), discarding the three Medium rules. Be
 from one plateau or endpoint to another, they also produce step-shaped surfaces. The bisector
 follows the centroid closely (differences below 2 points) but is quantised by the sampling grid. The
 CoA centroid weighs every clipped set by its area, varies continuously with the inputs and therefore
-expresses the interpolation between labels that motivates a fuzzy system. Its known drawback, that
-it cannot reach the ends of the universe (outputs range from about 19 to 81), is harmless here
-because outputs are read through the label memberships.
+expresses the interpolation between labels that motivates a fuzzy system. On the 101-point output grid
+($y=0,1,\dots,100$), the unclipped \var{Low} trapezoid $(0,0,25,50)$ has $\sum\mu=38$ and
+$\sum y\mu=729$, bounding the minimum CoA at $729/38=19.18$ (and by symmetry the maximum \var{High} CoA at
+$100-19.18=80.82$). Clipping a shoulder at $h<1$ widens the inner plateau toward 50, so every output lies
+in $[19.18, 80.82]$; this geometric range compression is harmless because decisions are read through the
+output label memberships.
 
 \newcommand{\surfrow}[4]{%
 \noindent\begin{minipage}[c]{0.53\textwidth}
@@ -482,10 +526,14 @@ for any screen time (R23, R24).}{task3/surf_screen_activity_longsleep.png}{Scree
 \end{center}
 
 \medskip
-\noindent Over a $9^5$ grid of the whole input space (262{,}440 single-step transitions), the crisp output never decreases by more than 2.41 points when a risk
-factor increases; such small dips occur in 2.5\% of the grid steps (6{,}518 transitions) and come
-from rules of different weights sharing a transition zone. The label-level monotonicity of
-Section~\ref{sec:rules} is therefore preserved up to these minor numerical effects.
+\noindent \textbf{Continuous monotonicity.} Over a $9^5$ grid covering the input space (262{,}440
+single-step transitions), the crisp CoA output never decreases by more than 2.41 points when a risk factor
+increases; such minor dips occur in 2.5\% of grid transitions (6{,}518 steps). They arise from the
+piecewise-linear geometry of \var{min}-implication and CoA defuzzification when adjacent clipped plateaus
+change relative area across multi-rule transition zones. Unequal rule weights modulate only the dip
+amplitude (setting uniform weights $w=1.0$ across all 28 rules still yields 5{,}814 dips with a slightly
+larger maximum dip of 3.07 points), while label-level monotonicity (Section~\ref{sec:rules}) remains strictly
+preserved with 0 violations.
 
 \subsection{Validation on the 500 students of the dataset}
 \label{sec:dataset}
@@ -501,9 +549,12 @@ screen time of 5.0, 5.1 or 6.9\,h), where the crisp labels jump and the fuzzy sy
 intermediate value.
 \item \textbf{Full system}: agreement drops to \vAgreeAll{} of 500 (\vAgreeAllPct\%), as intended. The
 disagreements are produced by the moderation rules (R4, R7, R8, R13, R19, R20, R23, R24), because the
-synthetic labels ignore activity and pressure entirely. For example, 60 ``Medium'' students become Low, mostly active students
-with long sleep (R23, R24, the buffering of \citealp{chandler2024}) or active moderate sleepers under
-low pressure (R13).
+synthetic labels ignore activity and pressure entirely. For example, 60 ``Medium'' students become Low,
+mostly active long sleepers (R23, R24, the buffering of \citealp{chandler2024}) or active moderate
+sleepers under low pressure (R13). Conversely, the 2 ``Low'' students who shift to High (S303 and S331)
+both sit directly on the 7.0\,h sleep threshold ($\mu_{\text{Moderate}}=\mu_{\text{Long}}=0.5$) with High
+academic pressure (8.0) and Heavy study load (51.8 and 43.4\,h/week), allowing R19 ($w=1.00$, firing 0.50
+toward High) to outweigh R20 ($w=0.70$, firing 0.35 toward Medium) at centroid 67.93.
 \end{itemize}
 
 \begin{table}[ht]
@@ -615,8 +666,9 @@ High is supported by six rules from different blocks (R1 and R19 at 0.5 each, R2
 R18 at 0.35) and Medium by three rules at 0.425 (R10, R14, R17). The aggregated set therefore combines a
 Medium triangle clipped at 0.425 and a High trapezoid clipped at 0.5. Its centroid \vCentC{} lies just
 above the Medium/High boundary (62.5): the student is ``rather High'', a graded answer that no crisp
-classifier can give. All the firing strengths are equal to $0.5w$, so the degrees of support decide the
-balance between the two labels.
+classifier can give. Because \var{min} assigns antecedent degree 0.5 to every active rule regardless of
+its length (two, three or four premises), all firing strengths equal $0.5w$, making Student~3 a clean
+isolation test of how the degree-of-support tiers resolve competition between labels.
 
 \begin{figure}[ht]
 \centering
@@ -637,7 +689,8 @@ Despite extreme screen time and heavy study, the strongest rule is R23 (Low, 0.5
 high activity under low pressure. Screen time only enters through R28 (Medium, 0.283), and the heavy
 study load enters no active rule at all, because study load only matters under high pressure. The
 aggregated set mixes Low (0.51) with Medium (0.283) and the output \vCentD{} is Low, close to the
-Medium boundary. The dataset says Medium because its labels ignore activity; our system expresses the
+Medium boundary (37.5). This proximity quantifies borderline confidence that a discrete Low classification
+would conceal. The dataset says Medium because its labels ignore activity; our system expresses the
 buffering of \citet{chandler2024} and the pressure-gated effect of study load.
 
 \begin{figure}[ht]
@@ -666,40 +719,53 @@ Case & Change & Centroid & Label & Active rules \\
 \end{table}
 
 \begin{itemize}
-\item \textbf{4a}: restoring the original high pressure of S004 activates R19, so the heavy study load,
-previously irrelevant, now pushes stress up to 61.52 (upper Medium, the dataset label). The same study
-load has no effect under low pressure and a strong one under high pressure.
-\item \textbf{4b}: without exercise the buffering disappears and long sleep only caps the screen effect at
-Medium (R27): 50.00.
-\item \textbf{2a, 2b}: exercise alone does not help a sleep-deprived student under high pressure (R4 still
-gives High); with low pressure as well, the buffering rule R7 brings the output to Medium.
-\item \textbf{3a}: lowering the pressure of Student 3 changes the active Medium rules but not the output
-(66.74): R1, which does not involve pressure, still gives the strongest High activation, and max
-aggregation keeps only the strongest activation of each label.
+\item \textbf{4a (pressure gating)}: restoring the original high pressure of S004 activates R19, so the heavy
+study load, previously irrelevant, now pushes stress up to 61.52 (upper Medium, matching the dataset label).
+The same study load has no effect under low pressure and a strong effect under high pressure.
+\item \textbf{4b (activity buffering)}: without exercise the buffering disappears and long sleep caps the
+screen effect only at Medium (R27): 50.00.
+\item \textbf{2a, 2b (R4 dominance and conjunctive sufficiency)}: exercise alone does not rescue a
+sleep-deprived student under high pressure (R4 still drives High); with low pressure as well, the buffering
+rule R7 brings the output to Medium (50.00).
+\item \textbf{3a (\var{max} aggregation masking)}: lowering the pressure of Student~3 alters the active
+Medium rules (R9, R11, R12 replace R10, R14, R17) without moving the output (66.74): R1, which excludes
+pressure, still yields the highest High activation (0.50), and \var{max} aggregation retains only the
+strongest rule per consequent.
 \end{itemize}
 
 \subsection{Discussion}
 
-\textbf{Power of fuzzy reasoning.} Students 3 and 4 activate two labels of several variables, and the
-output interpolates smoothly between labels instead of jumping at thresholds. The dataset rule makes a
-student who sleeps 5.9\,h ``High'' and one who sleeps 6.0\,h ``Medium''; our system changes gradually,
-which is also why its only disagreements with that rule (moderators neutral) lie exactly on those
-thresholds.
+\textbf{Epistemic versus empirical validation.} The experiments separate structural verification from
+empirical validity. Structurally, the system recovers 97.0\% of the synthetic dataset rule under neutral
+moderators (only differing within 0.1\,h of crisp boundaries where fuzzy interpolation is smooth) with
+zero rule conflicts and zero label-level monotonicity violations. Empirically, the 62.0\% full-system
+agreement measures deliberate literature-driven moderation rather than predictive error. True predictive
+validation requires collecting self-reported lifestyle logs paired with validated stress scores (such as
+the Perceived Stress Scale, PSS-10) on university students.
 
-\textbf{Data versus knowledge.} The labelling rule of the dataset is recovered almost exactly by the
-backbone of the rule base, while the moderation rules deliberately depart from it where the literature
-says that activity and pressure matter. With synthetic labels, the 62\% agreement of the full system
-measures the strength of these moderations; it is not an accuracy.
+\textbf{Architectural trade-offs.} Two system-level tensions emerge directly from the test cases. First,
+\var{max} aggregation prevents double-counting across the 33 overlapping causal paths (Section~\ref{sec:rules}),
+but masks additional supporting rules when a stronger rule in the same consequent dominates (Case~3a).
+Second, piecewise-linear \var{min}-implication combined with CoA defuzzification guarantees smooth output
+interpolation between labels, at the expense of minor crisp monotonicity dips (up to 2.41 points) in
+multi-rule transition zones.
 
-\textbf{Limitations.} (i) The weights and thresholds rest on published findings and expert judgement, not
-on fitting; real data with measured stress would allow calibration, for instance with ANFIS or a genetic
-tuning of the parameters. (ii) The mappings of the binary activity and the ordinal pressure to continuous
-scales are assumptions. (iii) The centroid compresses the output range to about 19 to 81. (iv) Max
-aggregation keeps only the strongest rule of each label (case 3a), so additional evidence for the same
-label does not increase the output. (v) The sleep-rooted organisation means that every rule mentions
-sleep; with more rules or additional input variables, a multi-level hierarchical fuzzy architecture would keep each rule block compact. (vi) The literature mostly studies
-associations in other populations (adolescents in \citealp{steare2023}), so the extrapolated rules (X)
-should be treated as hypotheses.
+\textbf{Limitations and remedies.} Each design assumption admits a direct engineering remedy:
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Expert-chosen thresholds and weights}: once continuous target data exist, calibrate parameters
+with ANFIS or constrained evolutionary tuning while enforcing monotonicity.
+\item \textbf{Discrete-to-continuous CSV mappings}: replace proxy midpoints (75/225\,min/week activity;
+2/5/8 pressure) with direct wearable activity logs and continuous questionnaire ratings.
+\item \textbf{CoA range compression ($[19.18, 80.82]$)}: apply linear rescaling to $[0,100]$ or narrow the
+outer shoulder trapezoids if full-scale crisp numbers are required outside label memberships.
+\item \textbf{Evidence masking under \var{max}}: switch conclusion union to bounded sum if cumulative
+reinforcement from multiple active pathways is clinically preferred.
+\item \textbf{Sleep-rooted rule scaling}: if additional risk factors are added beyond five inputs, replace
+the flat single-stage block with a two-level hierarchical fuzzy expert system computing intermediate
+lifestyle and academic sub-indices.
+\item \textbf{Extrapolated rules (Code X) and adolescent-heavy sources}: evaluate R3, R13, R18 and R20
+through targeted rule ablation and longitudinal university survey calibration.
+\end{enumerate}
 
 %% ===================================================================== 6
 \section{Conclusion}
