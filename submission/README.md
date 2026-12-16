@@ -1,6 +1,6 @@
 # Submission checklist (URV Virtual Campus)
 
-Only one member of the pair uploads. Deadline in the brief: 14/12/2026.
+Only one member of the pair uploads. Deadline: 18/12/2026 (extended from 14/12/2026 in the brief).
 
 ## Before uploading
 

@@ -2,7 +2,7 @@
 
 Planning and Approximate Reasoning (2026-2027), Universitat Rovira i Virgili.
 Authors: Soham Chakraborty, Luis David Landicho Antonio.
-Brief: [`PAR-FES_26-27.pdf`](PAR-FES_26-27.pdf). Deadline in the brief: 14/12/2026 (one member uploads).
+Brief: [`PAR-FES_26-27.pdf`](PAR-FES_26-27.pdf). Deadline: 18/12/2026, extended from 14/12/2026 in the brief (one member uploads).
 
 `StudentStressFES` is a Mamdani fuzzy rule-based system (MATLAB Fuzzy Logic Toolbox) that
 estimates a student's stress level (0 to 100, labels Low / Medium / High) from five inputs with
