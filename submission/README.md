@@ -7,7 +7,7 @@ Only one member of the pair uploads. Deadline: 18/12/2026 (extended from 14/12/2
 - [x] `cd` into the repository root, then run:
       `matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"`.
 - [x] `matlab/results/validation_log.txt` ends with `== Summary: 0 failed check(s) ==`.
-- [x] The log lists 13 `exported ...` figures, so every Python preview in `report/figures/` has been
+- [x] The log lists 19 `exported ...` figures, so every Python preview in `report/figures/` has been
       replaced by a MATLAB export (previews show a grey "Python preview" tag in a corner).
 - [x] Fuzzy Logic Designer screenshot saved as `report/figures/task3/designer_screenshot.png`
       (Figure 4 of the report).

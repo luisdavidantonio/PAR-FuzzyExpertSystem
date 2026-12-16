@@ -96,6 +96,37 @@ for v = 1:numel(allVars)
     title(var.Name + " [" + rangeText(var.Range) + "]", "FontWeight", "normal", "Interpreter", "none");
 end
 exportFigure(fig, fullfile(figRoot, "task1", "mf_all_variables.png"));
+for v = 1:numel(allVars)
+    var = allVars(v);
+    x = linspace(var.Range(1), var.Range(2), 1001);
+    s = zeros(size(x));
+    for j = 1:numel(var.MembershipFunctions)
+        s = s + evalmf(var.MembershipFunctions(j), x);
+    end
+    fSingle = newFigure(3.4, 2.05);
+    set(groot, "CurrentFigure", fSingle);
+    if v <= nIn
+        plotmf(fis, "input", v);
+    else
+        plotmf(fis, "output", 1);
+    end
+    hold on
+    plot(x, s, "--", "Color", [0.4 0.4 0.4], "LineWidth", 1);
+    hold off
+    mfNames = string({var.MembershipFunctions.Name});
+    txts = findall(gca, "Type", "text");
+    for t = 1:numel(txts)
+        if ismember(string(txts(t).String), mfNames)
+            txts(t).Position(2) = 1.06;
+            txts(t).VerticalAlignment = "bottom";
+        end
+    end
+    ylim([0 1.25]);
+    ax = gca;
+    ax.FontSize = 8;
+    title(var.Name + " [" + rangeText(var.Range) + "]", "FontWeight", "normal", "Interpreter", "none");
+    exportFigure(fSingle, fullfile(figRoot, "task1", "mf_" + var.Name + ".png"));
+end
 
 %% Check 2 (Task 2): coverage, consistency and monotonicity of the rule base
 fprintf("\n== Check 2: rule base audit over all 3^5 label combinations ==\n");

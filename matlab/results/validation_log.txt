@@ -9,6 +9,12 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
   AcademicPressure  max|sum mu - 1| = 0.00e+00  PASS
   StressLevel       max|sum mu - 1| = 0.00e+00  PASS
   exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_all_variables.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_SleepDuration.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_ScreenTime.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_StudyLoad.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_PhysicalActivity.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_AcademicPressure.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_StressLevel.png
 
 == Check 2: rule base audit over all 3^5 label combinations ==
   rules: 28 (max 35), all conjunctive: PASS
