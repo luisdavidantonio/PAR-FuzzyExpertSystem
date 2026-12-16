@@ -77,7 +77,7 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
     AcademicPressure  Low=1
     R21 antecedent 1.0000 x weight 1.00 = 1.0000 -> Low
     R23 antecedent 1.0000 x weight 0.85 = 0.8500 -> Low
-    centroid 19.1842 (expected 19.1842) PASS | bisector 18.00 PASS | mom 12.50 PASS | label Low
+    centroid 19.1842 (expected 19.1842) PASS | bisector 18.00 PASS | mom 12.50 PASS | som 0 PASS | lom 25 PASS | label Low
     firing strengths and memberships vs expected: PASS
   exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student1_inference.png
 
@@ -90,7 +90,7 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
     R1  antecedent 0.8000 x weight 1.00 = 0.8000 -> High
     R3  antecedent 0.2000 x weight 0.70 = 0.1400 -> High
     R4  antecedent 1.0000 x weight 0.85 = 0.8500 -> High
-    centroid 80.0927 (expected 80.0927) PASS | bisector 81.00 PASS | mom 86.00 PASS | label High
+    centroid 80.0927 (expected 80.0927) PASS | bisector 81.00 PASS | mom 86.00 PASS | som 72 PASS | lom 100 PASS | label High
     firing strengths and memberships vs expected: PASS
   exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student2_inference.png
 
@@ -109,7 +109,7 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
     R17 antecedent 0.5000 x weight 0.85 = 0.4250 -> Medium
     R18 antecedent 0.5000 x weight 0.70 = 0.3500 -> High
     R19 antecedent 0.5000 x weight 1.00 = 0.5000 -> High
-    centroid 66.7430 (expected 66.7430) PASS | bisector 68.00 PASS | mom 81.50 PASS | label High
+    centroid 66.7430 (expected 66.7430) PASS | bisector 68.00 PASS | mom 81.50 PASS | som 63 PASS | lom 100 PASS | label High
     firing strengths and memberships vs expected: PASS
   exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student3_inference.png
 
@@ -125,7 +125,7 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
     R23 antecedent 0.6000 x weight 0.85 = 0.5100 -> Low
     R24 antecedent 0.4000 x weight 0.85 = 0.3400 -> Low
     R28 antecedent 0.3333 x weight 0.85 = 0.2833 -> Medium
-    centroid 30.6292 (expected 30.6292) PASS | bisector 29.00 PASS | mom 18.50 PASS | label Low
+    centroid 30.6292 (expected 30.6292) PASS | bisector 29.00 PASS | mom 18.50 PASS | som 0 PASS | lom 37 PASS | label Low
     firing strengths and memberships vs expected: PASS
   exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student4_inference.png
 

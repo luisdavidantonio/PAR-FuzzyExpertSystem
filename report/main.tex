@@ -259,7 +259,7 @@ with the help of an LLM assistant \citep{anthropic2026} and then reviewed by us 
 
 \subsection{Structure of the rule base and conditional relations}
 
-\textbf{Hierarchical organisation.} Sleep is the most consistently documented predictor (D, G), so it is
+\textbf{Sleep-rooted block organisation.} Sleep is the most consistently documented predictor (D, G), so it is
 the first premise of every rule and splits the base into three blocks. Each block then uses
 \emph{different} variables, which is how the conditional relations requested by the brief are encoded:
 
@@ -394,7 +394,7 @@ OR (t-conorm) & \var{max} & Required; unused because every rule is conjunctive. 
 Implication & \var{min} & Clips each consequent set at the rule's firing strength. \\
 Aggregation & \var{max} & Union of the clipped sets; consistent with the max t-conorm. \\
 Rule weight & 0.70 to 1.00 & Multiplies the firing strength (degree of support). \\
-Defuzzification & \var{centroid} & Justified in Section~\ref{sec:defuzz}. \\
+Defuzzification & \var{centroid} (CoA) & Centre of Area; justified in Section~\ref{sec:defuzz}. \\
 Output samples & 101 & MATLAB default; one sample per index point. \\
 \bottomrule
 \end{tabularx}
@@ -419,16 +419,20 @@ Mamdani rules and one output.}
 \subsection{Choice of the defuzzification method}
 \label{sec:defuzz}
 
-We compared the centroid with the bisector and the mean of maximum (mom) on the four test students
-(Table~\ref{tab:students}). The mom only looks at the highest plateau of the aggregated set and
-ignores every other active rule: for Student~3 it returns \vMomC{} although Medium rules are active
-with nearly the same strength (centroid \vCentC), and for Student~4 it returns \vMomD{}, discarding
-the three Medium rules. Because it jumps from one plateau to another, it also produces step-shaped
-surfaces. The bisector follows the centroid closely (differences below 2 points) but is quantised by
-the sampling grid. The centroid weighs every clipped set by its area, varies continuously with the
-inputs and therefore expresses the interpolation between labels that motivates a fuzzy system. Its
-known drawback, that it cannot reach the ends of the universe (outputs range from about 19 to 81), is
-harmless here because outputs are read through the label memberships.
+We compared the centroid (Centre of Area, CoA) with the bisector and the plateau-based methods
+taught in the course: mean of maximum (mom), smallest of maximum (som) and largest of maximum (lom)
+on the four test students (Table~\ref{tab:students}). All plateau methods look only at the highest
+plateau of the aggregated set and ignore every other active rule: across Students~1 to~4, som
+returns \vSomA, \vSomB, \vSomC{} and \vSomD, and lom returns \vLomA, \vLomB, \vLomC{} and \vLomD.
+For ambiguous Student~3, mom returns \vMomC{} (with som at \vSomC{} and lom at \vLomC{}) although
+Medium rules are active with nearly the same strength (CoA centroid \vCentC), and for Student~4 mom
+returns \vMomD{} (som \vSomD, lom \vLomD), discarding the three Medium rules. Because they jump
+from one plateau or endpoint to another, they also produce step-shaped surfaces. The bisector
+follows the centroid closely (differences below 2 points) but is quantised by the sampling grid. The
+CoA centroid weighs every clipped set by its area, varies continuously with the inputs and therefore
+expresses the interpolation between labels that motivates a fuzzy system. Its known drawback, that
+it cannot reach the ends of the universe (outputs range from about 19 to 81), is harmless here
+because outputs are read through the label memberships.
 
 \subsection{Validation with 3D rule surfaces}
 \label{sec:surfaces}
@@ -436,7 +440,7 @@ harmless here because outputs are read through the label memberships.
 Figure~\ref{fig:surfaces} shows six control surfaces computed with \var{gensurf} on a $31\times31$
 grid; the three inputs not shown are fixed at the reference values given in each caption.
 
-\begin{figure}[ht]
+\begin{figure}[p]
 \centering
 \begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{task3/surf_sleep_screen.png}
 \caption{Sleep $\times$ Screen (Study 34, Act. 150, Press. 5)}\end{subfigure}\hfill
@@ -527,7 +531,7 @@ Dataset & Low & Medium & High & Total \\
 The independent Python re-implementation (\var{tools/fis\_mirror.py}) reads the variable and rule tables
 of \var{build\_fis.m} and repeats MATLAB's inference step by step (minimum for AND, weight times firing
 strength, minimum implication, maximum aggregation, 101 samples and the formulas of \var{defuzz}). We
-also loaded the \var{.fis} file in the GNU Octave fuzzy logic toolkit: on the 504 inputs of this report
+also loaded the \var{.fis} file in the GNU Octave fuzzy logic toolkit during development: on the 504 inputs of this report
 (4 students and 500 dataset rows) both engines produce the same aggregated sets, with centroids that
 agree within $10^{-12}$ once the same integration rule is used. Finally, \var{validate\_and\_test.m}
 compares every number reported in Section~\ref{sec:tests} (memberships, firing strengths and the three
@@ -709,7 +713,7 @@ tuning of the parameters. (ii) The mappings of the binary activity and the ordin
 scales are assumptions. (iii) The centroid compresses the output range to about 19 to 81. (iv) Max
 aggregation keeps only the strongest rule of each label (case 3a), so additional evidence for the same
 label does not increase the output. (v) The sleep-rooted organisation means that every rule mentions
-sleep; with more rules, some global rules could be added. (vi) The literature mostly studies
+sleep; with more rules or additional input variables, a multi-level hierarchical fuzzy architecture would keep each rule block compact. (vi) The literature mostly studies
 associations in other populations (adolescents in \citealp{steare2023}), so the extrapolated rules (X)
 should be treated as hypotheses.
 
@@ -718,8 +722,7 @@ should be treated as hypotheses.
 
 We designed and implemented a Mamdani fuzzy expert system with five inputs of different scales,
 strong fuzzy partitions of trapezoidal and triangular sets, and \vNumRules{} weighted conjunctive rules
-of different lengths. The rules follow a hierarchy rooted on sleep in which each block uses different
-moderators, which makes the conditional relations explicit: activity buffers screen time, long sleep
+of different lengths. The rules are organised into three sleep-rooted blocks, each with its own moderators, which makes the conditional relations explicit: activity buffers screen time, long sleep
 attenuates it, and academic pressure gates the effect of study load. An exhaustive audit proves full
 coverage of the 243 label combinations, no conflicting rules and monotone conclusions. The MATLAB
 implementation reproduces the dataset's labelling rule when the moderators are neutral, departs from it

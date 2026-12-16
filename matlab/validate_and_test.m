@@ -15,7 +15,7 @@
 %   Check 3 (Task 3): FIS structure (plotfis), six 3D rule surfaces, and
 %                     9^5 continuous grid monotonicity check.
 %   Check 4 (Task 4): the four test students (fuzzified inputs, rule firing,
-%                     centroid / bisector / mom), what-if variants, and the
+%                     centroid / bisector / mom / som / lom), what-if variants, and the
 %                     500 dataset rows (full and neutral moderators), compared
 %                     against matlab/expected/*.csv.
 % Figures go to report/figures/task1..task4,
@@ -84,7 +84,15 @@ for v = 1:numel(allVars)
     hold on
     plot(x, s, "--", "Color", [0.4 0.4 0.4], "LineWidth", 1);
     hold off
-    ylim([0 1.2]);
+    mfNames = string({var.MembershipFunctions.Name});
+    txts = findall(gca, "Type", "text");
+    for t = 1:numel(txts)
+        if ismember(string(txts(t).String), mfNames)
+            txts(t).Position(2) = 1.06;
+            txts(t).VerticalAlignment = "bottom";
+        end
+    end
+    ylim([0 1.25]);
     title(var.Name + " [" + rangeText(var.Range) + "]", "FontWeight", "normal", "Interpreter", "none");
 end
 exportFigure(fig, fullfile(figRoot, "task1", "mf_all_variables.png"));
@@ -147,7 +155,7 @@ rowsSTA = sortrows([rs(:) rt(:) ra(:)]);
 [cp, cl] = ndgrid(1:3, 1:3);
 colsPL = sortrows([cp(:) cl(:)]);
 M = zeros(size(rowsSTA, 1), size(colsPL, 1));
-fig = newFigure(7.0, 7.4);
+fig = newFigure(7.0, 7.7);
 ax = axes(fig);
 hold(ax, "on");
 for i = 1:size(rowsSTA, 1)
@@ -190,6 +198,14 @@ ax.XTickLabel = compose("P %s / L %s", shortLabel(fis.Inputs(5), colsPL(:, 1)), 
 ax.YTickLabel = compose("S %s | T %s | A %s", shortLabel(fis.Inputs(1), rowsSTA(:, 1)), ...
     shortLabel(fis.Inputs(2), rowsSTA(:, 2)), shortLabel(fis.Inputs(4), rowsSTA(:, 3)));
 ax.XTickLabelRotation = 30;
+hLeg = gobjects(1, 3);
+outNames = string({outVar.MembershipFunctions.Name});
+for c = 1:3
+    hLeg(c) = patch(ax, NaN, NaN, stressColors(c, :), "EdgeColor", "none", ...
+        "DisplayName", "Stress " + outNames(c));
+end
+legend(ax, hLeg, "Orientation", "horizontal", "Location", "southoutside", ...
+    "Box", "off", "FontSize", 8);
 hold(ax, "off");
 title(ax, "Stress class per label combination (cell text = matching rule IDs)", ...
     "FontWeight", "normal", "FontSize", 8);
@@ -276,6 +292,8 @@ for s = 1:height(S)
     [out, ~, ruleOut, aggOut, ruleFiring] = evalfis(fis, x);
     bis = defuzz(yGrid, aggOut, "bisector");
     mom = defuzz(yGrid, aggOut, "mom");
+    som = defuzz(yGrid, aggOut, "som");
+    lom = defuzz(yGrid, aggOut, "lom");
     mu = fuzzifyAll(fis, x);
     anteDeg = ones(nR, 1);
     for r = 1:nR
@@ -297,9 +315,11 @@ for s = 1:height(S)
     okC = abs(out - S.centroid(s)) < 1e-6;
     okB = abs(bis - S.bisector(s)) < 1e-6;
     okM = abs(mom - S.mom(s)) < 1e-6;
+    okS = abs(som - S.som(s)) < 1e-6;
+    okL = abs(lom - S.lom(s)) < 1e-6;
     okF = errFiring < 1e-9 && errAnte < 1e-9;
     lab = stressLabel(outVar, out);
-    nFail = nFail + ~okC + ~okF + (lab ~= S.label(s));
+    nFail = nFail + ~okC + ~okS + ~okL + ~okF + (lab ~= S.label(s));
     fprintf("\n  Student %d: input %s\n", S.student(s), mat2str(x));
     for i = 1:nIn
         names = string({fis.Inputs(i).MembershipFunctions.Name});
@@ -317,15 +337,16 @@ for s = 1:height(S)
         firingRows(end + 1, 1) = sprintf("%d,%d,%.10f,%.2f,%.10f", S.student(s), r, anteDeg(r), ...
             weights(r), weighted(r)); %#ok<SAGROW>
     end
-    fprintf("    centroid %.4f (expected %.4f) %s | bisector %.2f %s | mom %.2f %s | label %s\n", ...
-        out, S.centroid(s), passFail(okC), bis, passFail(okB, "WARN"), mom, passFail(okM, "WARN"), lab);
+    fprintf("    centroid %.4f (expected %.4f) %s | bisector %.2f %s | mom %.2f %s | som %.0f %s | lom %.0f %s | label %s\n", ...
+        out, S.centroid(s), passFail(okC), bis, passFail(okB, "WARN"), mom, passFail(okM, "WARN"), ...
+        som, passFail(okS), lom, passFail(okL), lab);
     fprintf("    firing strengths and memberships vs expected: %s\n", passFail(okF));
-    studentRows(s) = sprintf("%d,%.10f,%.10f,%.10f,%s", S.student(s), out, bis, mom, lab);
+    studentRows(s) = sprintf("%d,%.10f,%.10f,%.10f,%.10f,%.10f,%s", S.student(s), out, bis, mom, som, lom, lab);
     studentFigure(fis, x, mu, weighted, cons, ruleOut, aggOut, yGrid, [out bis mom], ...
         stressColors, labelColors, fullfile(figRoot, "task4", sprintf("student%d_inference.png", S.student(s))));
 end
 fprintf("\n  MATLAB convention detected: %s\n", weightConvention);
-writelines(["student,centroid,bisector,mom,label"; studentRows], fullfile(resDir, "students_matlab.csv"));
+writelines(["student,centroid,bisector,mom,som,lom,label"; studentRows], fullfile(resDir, "students_matlab.csv"));
 writelines(["student,rule,antecedent,weight,firing"; firingRows], fullfile(resDir, "rule_firing_matlab.csv"));
 
 fprintf("\n== Check 4b: what-if variants used in the discussion ==\n");

@@ -378,6 +378,8 @@ def tex_numbers(spec, cov, results, ds, preds, neutral_preds):
         m[f"Cent{w}"] = f"{res['centroid']:.2f}"
         m[f"Bis{w}"] = f"{res['bisector']:.0f}"
         m[f"Mom{w}"] = f"{res['mom']:.1f}"
+        m[f"Som{w}"] = f"{res['som']:.0f}"
+        m[f"Lom{w}"] = f"{res['lom']:.0f}"
         m[f"Label{w}"] = crisp_label(spec, res["centroid"])
         m[f"Active{w}"] = int(np.sum(res["firing"] > 0))
     lines = [f"\\newcommand{{\\v{k}}}{{{v}}}" for k, v in m.items()]

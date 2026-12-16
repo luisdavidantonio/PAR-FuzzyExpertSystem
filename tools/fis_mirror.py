@@ -156,7 +156,8 @@ def evaluate(spec, x):
     agg = rule_out.max(axis=0)
     return {"mu": mu, "ante": np.array(ante), "firing": np.array(firing), "y": y,
             "rule_out": rule_out, "agg": agg, "centroid": defuzz(y, agg, "centroid"),
-            "bisector": defuzz(y, agg, "bisector"), "mom": defuzz(y, agg, "mom")}
+            "bisector": defuzz(y, agg, "bisector"), "mom": defuzz(y, agg, "mom"),
+            "som": defuzz(y, agg, "som"), "lom": defuzz(y, agg, "lom")}
 
 
 def defuzz(y, m, kind):
@@ -173,6 +174,10 @@ def defuzz(y, m, kind):
                 return float(y[k])
     if kind == "mom":
         return float(np.mean(y[m == m.max()]))
+    if kind == "som":
+        return float(np.min(y[m == m.max()]))
+    if kind == "lom":
+        return float(np.max(y[m == m.max()]))
     raise ValueError(kind)
 
 
@@ -273,10 +278,11 @@ def write_expected(spec, results, ds, ds_results):
     with (EXPECTED_DIR / "expected_students.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["student", "sleep", "screen", "study", "activity", "pressure",
-                    "centroid", "bisector", "mom", "label"])
+                    "centroid", "bisector", "mom", "som", "lom", "label"])
         for s, res in zip(STUDENTS, results):
             w.writerow([s["id"], *s["x"], f"{res['centroid']:.10f}", f"{res['bisector']:.10f}",
-                        f"{res['mom']:.10f}", crisp_label(spec, res["centroid"])])
+                        f"{res['mom']:.10f}", f"{res['som']:.10f}", f"{res['lom']:.10f}",
+                        crisp_label(spec, res["centroid"])])
     with (EXPECTED_DIR / "expected_rule_firing.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["student", "rule", "antecedent", "weight", "firing"])
@@ -318,7 +324,8 @@ def main(argv):
     for s, res in zip(STUDENTS, results):
         active = [(r["id"], round(fs, 4)) for r, fs in zip(spec["rules"], res["firing"]) if fs > 0]
         print(f"{s['name']}: centroid={res['centroid']:.4f} bisector={res['bisector']:.1f} "
-              f"mom={res['mom']:.2f} -> {crisp_label(spec, res['centroid'])}; active={active}")
+              f"mom={res['mom']:.2f} som={res['som']:.0f} lom={res['lom']:.0f} -> "
+              f"{crisp_label(spec, res['centroid'])}; active={active}")
     ds = dataset_inputs()
     ds_results = [evaluate(spec, x) for _, x, _ in ds]
     preds = [(lab, crisp_label(spec, res["centroid"])) for (_, _, lab), res in zip(ds, ds_results)]
