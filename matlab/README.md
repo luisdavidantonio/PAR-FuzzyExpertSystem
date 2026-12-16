@@ -15,18 +15,16 @@ been stable since R2018b to R2020a (`mamfis`, `addInput`, `addMF`, `addRule`, `w
 
 ## Batch run
 
-Start from the repository root, because the paths in the command are relative (from any other
-folder `run` fails with "Unable to change current folder"):
+Start from the repository root so relative paths resolve properly on macOS, Linux, Windows, or MATLAB Online:
 
 ```bash
-cd ~/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem
+cd /path/to/PAR-FuzzyExpertSystem
+matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"
 ```
 
-```bash
-/Applications/MATLAB_R2026b.app/bin/matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"
-```
-
-Inside MATLAB Desktop, `cd` to the same folder first (or use absolute paths in `run`).
+- **MATLAB Desktop / MATLAB Online (any OS):** set the Current Folder to the repository root (or use absolute paths in `run`) and execute `run('matlab/build_fis.m'); run('matlab/validate_and_test.m')`.
+- **macOS (if `matlab` is not on `PATH`):** replace `matlab` with `/Applications/MATLAB_<release>.app/bin/matlab`.
+- **Windows (if `matlab` is not on `PATH`):** add `C:\Program Files\MATLAB\<release>\bin` to `PATH` or run from MATLAB Desktop.
 
 What the log reports:
 

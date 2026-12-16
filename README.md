@@ -41,27 +41,28 @@ submission/  upload checklist
 
 ## How to run
 
-MATLAB R2026b with the Fuzzy Logic Toolbox. The paths in the command are relative, so MATLAB must
-start in the repository root (started from any other folder, `run` fails with "Unable to change
-current folder"). On the Mac used for the assignment:
+Requires MATLAB (R2020a or later; verified on R2026b) with the Fuzzy Logic Toolbox. Run from the
+repository root so relative paths resolve properly on macOS, Linux, Windows, or MATLAB Online:
 
 ```bash
-cd ~/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem
+cd /path/to/PAR-FuzzyExpertSystem
+matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"
 ```
 
-```bash
-/Applications/MATLAB_R2026b.app/bin/matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"
-```
+- **MATLAB Desktop / MATLAB Online (any OS):** set the Current Folder to the repository root and run `run('matlab/build_fis.m'); run('matlab/validate_and_test.m')`.
+- **macOS (if `matlab` is not on `PATH`):** replace `matlab` with `/Applications/MATLAB_<release>.app/bin/matlab`.
+- **Windows (if `matlab` is not on `PATH`):** add `C:\Program Files\MATLAB\<release>\bin` to `PATH` or run from MATLAB Desktop.
 
 This rebuilds `matlab/fis/student_stress.fis`, prints every check (the last line must read
 `Summary: 0 failed check(s)`), writes `matlab/results/`, and replaces the figures in
 `report/figures/` with MATLAB exports. Interactive inspection is described in
 [`matlab/README.md`](matlab/README.md).
 
-Build the report (TeX Live, `pdflatex` + `bibtex`):
+Build the report (TeX Live or MiKTeX with `pdflatex` + `bibtex`):
 
 ```bash
-make -C report
+make -C report                                                # Linux / macOS
+cd report && pdflatex main && bibtex main && pdflatex main && pdflatex main   # Windows / without make
 ```
 
 ## About the Python mirror
