@@ -1,0 +1,23 @@
+{
+  "partition": {
+    "SleepDuration": 0.0,
+    "ScreenTime": 0.0,
+    "StudyLoad": 0.0,
+    "PhysicalActivity": 0.0,
+    "AcademicPressure": 0.0,
+    "StressLevel": 0.0
+  },
+  "coverage_hist": {
+    "1": 210,
+    "2": 33
+  },
+  "conflicts": 0,
+  "uncovered": 0,
+  "monotonicity_violations": 0,
+  "lengths": {
+    "3": 20,
+    "2": 3,
+    "4": 5
+  },
+  "dataset_agreement": 310
+}
