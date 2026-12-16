@@ -12,15 +12,14 @@
 %                     membership function figure.
 %   Check 2 (Task 2): exhaustive audit of the 3^5 = 243 label combinations
 %                     (coverage, consistency, monotonicity), coverage map.
-%   Check 3 (Task 3): FIS structure (plotfis) and six 3D rule surfaces.
+%   Check 3 (Task 3): FIS structure (plotfis), six 3D rule surfaces, and
+%                     9^5 continuous grid monotonicity check.
 %   Check 4 (Task 4): the four test students (fuzzified inputs, rule firing,
-%                     centroid / bisector / mom) plus the 500 dataset rows,
-%                     compared number by number against matlab/expected/*.csv
-%                     (written by the independent Python mirror in tools/).
-% Figures go to report/figures/task1..task4 (overwriting the Python previews),
+%                     centroid / bisector / mom), what-if variants, and the
+%                     500 dataset rows (full and neutral moderators), compared
+%                     against matlab/expected/*.csv.
+% Figures go to report/figures/task1..task4,
 % numeric results and the console log go to matlab/results/.
-
-openInteractive = false;   % true: also open Fuzzy Logic Designer and viewers
 
 here = fileparts(mfilename("fullpath"));
 if isempty(here)
@@ -46,6 +45,7 @@ if isfile(logFile)
     delete(logFile);
 end
 diary(logFile);
+cleanupDiary = onCleanup(@() diary("off"));
 
 fis = readfis(fisFile);
 nIn = numel(fis.Inputs);
@@ -224,6 +224,8 @@ for k = 1:size(surfaces, 1)
     surf(ax, X, Y, Z, "EdgeAlpha", 0.3);   % light mesh: steep faces stay readable
     colormap(ax, parula);
     clim(ax, [0 100]);
+    xlim(ax, fis.Inputs(idx(1)).Range);
+    ylim(ax, fis.Inputs(idx(2)).Range);
     zlim(ax, [0 100]);
     xlabel(ax, fis.Inputs(idx(1)).Name);
     ylabel(ax, fis.Inputs(idx(2)).Name);
@@ -232,6 +234,34 @@ for k = 1:size(surfaces, 1)
     view(ax, -37.5 + 60 * any(idx(1) == [2 5]), 30);
     exportFigure(fig, fullfile(figRoot, "task3", surfaces{k, 1}));
 end
+
+%% Check 3b (Task 3): continuous monotonicity over a 9^5 grid
+fprintf("\n== Check 3b: continuous monotonicity (9^5 grid) ==\n");
+g = cell(1, nIn);
+for i = 1:nIn
+    g{i} = linspace(fis.Inputs(i).Range(1), fis.Inputs(i).Range(2), 9);
+end
+[G1, G2, G3, G4, G5] = ndgrid(g{:});
+Zgrid = reshape(evalfis(fis, [G1(:) G2(:) G3(:) G4(:) G5(:)]), [9 9 9 9 9]);
+totalSteps = 0;
+nDips = 0;
+maxDip = 0;
+for i = 1:nIn
+    d = diff(Zgrid, 1, i);
+    if riskStep(i) < 0
+        d = -d;
+    end
+    totalSteps = totalSteps + numel(d);
+    neg = d < -1e-9;
+    nDips = nDips + nnz(neg);
+    if any(neg(:))
+        maxDip = max(maxDip, max(-d(neg)));
+    end
+end
+okMonoGrid = maxDip < 3.0;
+nFail = nFail + ~okMonoGrid;
+fprintf("  9^5 grid steps: %d, dips: %d (%.1f%%), max dip: %.2f  %s\n", ...
+    totalSteps, nDips, 100 * nDips / totalSteps, maxDip, passFail(okMonoGrid));
 
 %% Check 4 (Task 4): four test students and the 500 dataset rows
 fprintf("\n== Check 4: test students vs expected values ==\n");
@@ -330,17 +360,29 @@ end
 writetable(table(D.student_id, D.csv_label, outD, labD, 'VariableNames', ...
     ["student_id" "csv_label" "centroid" "label"]), fullfile(resDir, "dataset_matlab.csv"));
 
-fprintf("\n== Summary: %d failed check(s) ==\n", nFail);
-diary("off");
-if nFail > 0
-    warning("validate_and_test:failed", "%d check(s) failed, see %s", nFail, logFile);
+Xneut = D{:, inNames};
+Xneut(:, 4) = 150;
+Xneut(:, 5) = 5;
+outN = evalfis(fis, Xneut);
+labN = strings(height(D), 1);
+for k = 1:height(D)
+    labN(k) = stressLabel(outVar, outN(k));
+end
+agreeN = sum(labN == D.csv_label);
+okN = agreeN == 485;
+nFail = nFail + ~okN;
+fprintf("  moderators neutral (PA=150, AP=5) agreement: %d / %d  %s\n", ...
+    agreeN, height(D), passFail(okN));
+fprintf("  neutral confusion (rows = dataset label, cols = FIS label):\n");
+for a = classes
+    fprintf("    %-7s %4d %4d %4d\n", a, sum(D.csv_label == a & labN == classes(1)), ...
+        sum(D.csv_label == a & labN == classes(2)), sum(D.csv_label == a & labN == classes(3)));
 end
 
-%% Interactive inspection (MATLAB Desktop only)
-if openInteractive && usejava("desktop")
-    fuzzyLogicDesigner(fisFile);
-    tryOpen(@() ruleview(fis), "ruleview");
-    tryOpen(@() surfview(fis), "surfview");
+fprintf("\n== Summary: %d failed check(s) ==\n", nFail);
+clear cleanupDiary;
+if nFail > 0
+    error("validate_and_test:failed", "%d check(s) failed, see %s", nFail, logFile);
 end
 
 %% =====================================================================
@@ -508,13 +550,4 @@ ax.FontSize = 7;
 xlabel(ax, outVar.Name);
 legend(ax, "Location", "eastoutside", "FontSize", 6, "Box", "off");
 exportFigure(fig, file);
-end
-
-function tryOpen(fn, name)
-try
-    fn();
-catch err
-    fprintf("%s is not available in this release (%s). Use the Rule Inference and Control " + ...
-        "Surface views of fuzzyLogicDesigner instead.\n", name, err.message);
-end
 end

@@ -13,6 +13,7 @@
 \usepackage{subcaption}
 \usepackage{enumitem}
 \usepackage{listings}
+\usepackage[section]{placeins}
 \usepackage[round,authoryear]{natbib}
 \usepackage[hidelinks]{hyperref}
 
@@ -357,9 +358,10 @@ stress label (light blue Low, medium blue Medium, dark blue High); the text give
 
 \subsection{Configuration}
 
-The system is a \var{mamfis} object built by \var{build\_fis.m}. The variables and rules are declared
-as readable tables in the script and converted into the toolbox format, so the MATLAB code is the
-single definition of the system. The essential lines are:
+The system is a \var{mamfis} object built by \var{build\_fis.m} using the MATLAB Fuzzy Logic
+Toolbox \citep{mathworks2026}. The variables and rules are declared as readable tables in the
+script and converted into the toolbox format, so the MATLAB code is the single definition of the
+system. The essential lines are:
 
 \begin{lstlisting}
 fis = mamfis("Name","StudentStressFES", "AndMethod","min", "OrMethod","max", ...
@@ -436,18 +438,21 @@ grid; the three inputs not shown are fixed at the reference values given in each
 
 \begin{figure}[ht]
 \centering
-\begin{subfigure}{0.325\textwidth}\includegraphics[width=\linewidth]{task3/surf_sleep_screen.png}
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{task3/surf_sleep_screen.png}
 \caption{Sleep $\times$ Screen (Study 34, Act. 150, Press. 5)}\end{subfigure}\hfill
-\begin{subfigure}{0.325\textwidth}\includegraphics[width=\linewidth]{task3/surf_pressure_study_modsleep.png}
-\caption{Press. $\times$ Study, sleep 6.5 (Screen 3, Act. 225)}\end{subfigure}\hfill
-\begin{subfigure}{0.325\textwidth}\includegraphics[width=\linewidth]{task3/surf_pressure_study_longsleep.png}
-\caption{Press. $\times$ Study, sleep 8.5 (Screen 3, Act. 225)}\end{subfigure}
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{task3/surf_pressure_study_modsleep.png}
+\caption{Press. $\times$ Study, sleep 6.5 (Screen 3, Act. 225)}\end{subfigure}
 
-\begin{subfigure}{0.325\textwidth}\includegraphics[width=\linewidth]{task3/surf_screen_activity_shortsleep.png}
-\caption{Screen $\times$ Act., sleep 5 (Study 34, Press. 5)}\end{subfigure}\hfill
-\begin{subfigure}{0.325\textwidth}\includegraphics[width=\linewidth]{task3/surf_screen_activity_longsleep.png}
+\vspace{0.5em}
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{task3/surf_pressure_study_longsleep.png}
+\caption{Press. $\times$ Study, sleep 8.5 (Screen 3, Act. 225)}\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{task3/surf_screen_activity_shortsleep.png}
+\caption{Screen $\times$ Act., sleep 5 (Study 34, Press. 5)}\end{subfigure}
+
+\vspace{0.5em}
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{task3/surf_screen_activity_longsleep.png}
 \caption{Screen $\times$ Act., sleep 8.5 (Study 34, Press. 5)}\end{subfigure}\hfill
-\begin{subfigure}{0.325\textwidth}\includegraphics[width=\linewidth]{task3/surf_sleep_pressure.png}
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{task3/surf_sleep_pressure.png}
 \caption{Sleep $\times$ Press. (Screen 3, Study 34, Act. 150)}\end{subfigure}
 \caption{Rule surfaces of \var{StressLevel}. Pairs (b, c) and (d, e) differ only in sleep duration and
 show the conditional relations of the rule base.}
@@ -469,10 +474,11 @@ screen time (R23, R24).
 \item A staircase from Low (long sleep, low pressure) to High (short sleep, high pressure).
 \end{enumerate}
 
-Over a $9^5$ grid of the whole input space, the crisp output never decreases by more than 2.4 points
-when a risk factor increases; such small dips occur in 2.5\% of the grid steps and come from rules of
-different weights sharing a transition zone. The label-level monotonicity of Section~\ref{sec:rules} is
-therefore preserved up to these minor numerical effects.
+Over a $9^5$ grid of the whole input space (262{,}440 single-step transitions, Check~3b of
+\var{validate\_and\_test.m}), the crisp output never decreases by more than 2.41 points when a risk
+factor increases; such small dips occur in 2.5\% of the grid steps (6{,}518 transitions) and come
+from rules of different weights sharing a transition zone. The label-level monotonicity of
+Section~\ref{sec:rules} is therefore preserved up to these minor numerical effects.
 
 \subsection{Validation on the 500 students of the dataset}
 \label{sec:dataset}
@@ -592,6 +598,7 @@ Heavy study would not change this result because study load does not appear in a
 \caption{Inference for Student 1.}
 \end{figure}
 
+\FloatBarrier
 \subsection{Student 2: high-stress risk (dataset S009)}
 
 \textit{Memberships:} \input{tables/student2_memberships.tex}
@@ -609,6 +616,7 @@ with the screen-time path removed, R4 alone would give the same output.
 \caption{Inference for Student 2.}
 \end{figure}
 
+\FloatBarrier
 \subsection{Student 3: maximum ambiguity (invented)}
 
 \textit{Memberships:} \input{tables/student3_memberships.tex}
@@ -628,6 +636,7 @@ balance between the two labels.
 \caption{Inference for Student 3.}
 \end{figure}
 
+\FloatBarrier
 \subsection{Student 4: buffering and gating (adapted from dataset S004)}
 
 \textit{Memberships:} \input{tables/student4_memberships.tex}
@@ -649,6 +658,7 @@ buffering of \citet{chandler2024} and the gating of the brief.
 \caption{Inference for Student 4.}
 \end{figure}
 
+\FloatBarrier
 \subsection{What-if analysis}
 
 Table~\ref{tab:whatif} changes one or two inputs of the test students to show the conditional

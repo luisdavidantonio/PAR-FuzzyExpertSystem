@@ -161,6 +161,8 @@ def evaluate(spec, x):
 
 def defuzz(y, m, kind):
     """Same formulas as MATLAB defuzz.m on a sampled universe."""
+    if np.sum(m) == 0:
+        return float((y[0] + y[-1]) / 2.0)
     if kind == "centroid":
         return float(np.sum(y * m) / np.sum(m))
     if kind == "bisector":
@@ -209,14 +211,17 @@ def coverage(spec):
 def risk_monotonicity(spec, cov):
     """Counts label-level violations: raising one risk factor must not lower stress.
     Risk grows with: shorter sleep, more screen, more study, less activity, more pressure."""
-    table = {row["combo"]: row["cons"][0] for row in cov}
+    table = {row["combo"]: (row["cons"][0] if row["cons"] else 0) for row in cov}
     step = [-1, +1, +1, -1, +1]
     bad = []
     for combo, out in table.items():
+        if out == 0:
+            continue
         for i in range(5):
             nxt = list(combo)
             nxt[i] += step[i]
-            if 1 <= nxt[i] <= 3 and table[tuple(nxt)] < out:
+            nxt_out = table[tuple(nxt)] if 1 <= nxt[i] <= 3 else 0
+            if nxt_out != 0 and nxt_out < out:
                 bad.append((combo, i))
     return bad
 
@@ -263,7 +268,7 @@ def dataset_inputs():
 # 5. Outputs: expected CSVs for MATLAB, LaTeX tables, preview figures
 # ===========================================================================
 
-def write_expected(spec, results, ds):
+def write_expected(spec, results, ds, ds_results):
     EXPECTED_DIR.mkdir(parents=True, exist_ok=True)
     with (EXPECTED_DIR / "expected_students.csv").open("w", newline="") as f:
         w = csv.writer(f)
@@ -288,12 +293,14 @@ def write_expected(spec, results, ds):
         w = csv.writer(f)
         w.writerow(["student_id", "sleep", "screen", "study", "activity", "pressure",
                     "csv_label", "centroid", "label"])
-        for sid, x, lab in ds:
-            res = evaluate(spec, x)
+        for (sid, x, lab), res in zip(ds, ds_results):
             w.writerow([sid, *x, lab, f"{res['centroid']:.10f}", crisp_label(spec, res["centroid"])])
 
 
 def main(argv):
+    if argv[1:] not in ([], ["checks"], ["previews"]):
+        print("Usage: python3 tools/fis_mirror.py [checks|previews]", file=sys.stderr)
+        sys.exit(2)
     spec = parse_build_script()
     part = check_partition(spec)
     cov = coverage(spec)
@@ -313,17 +320,18 @@ def main(argv):
         print(f"{s['name']}: centroid={res['centroid']:.4f} bisector={res['bisector']:.1f} "
               f"mom={res['mom']:.2f} -> {crisp_label(spec, res['centroid'])}; active={active}")
     ds = dataset_inputs()
-    preds = [(lab, crisp_label(spec, evaluate(spec, x)["centroid"])) for _, x, lab in ds]
+    ds_results = [evaluate(spec, x) for _, x, _ in ds]
+    preds = [(lab, crisp_label(spec, res["centroid"])) for (_, _, lab), res in zip(ds, ds_results)]
     agree = sum(a == b for a, b in preds)
     print(f"dataset agreement: {agree}/{len(ds)}")
-    if argv[1:2] == ["checks"]:
+    if argv[1:] == ["checks"]:
         return
     # MATLAB (build_fis.m, validate_and_test.m) writes the .fis file and the
     # figures; the mirror only replaces them when asked for previews.
-    previews = argv[1:2] == ["previews"]
+    previews = argv[1:] == ["previews"]
     if previews:
         write_fis(spec)
-    write_expected(spec, results, ds)
+    write_expected(spec, results, ds, ds_results)
     summary = {"partition": part, "coverage_hist": dict(hist), "conflicts": len(conflicts),
                "uncovered": len(uncovered), "monotonicity_violations": len(mono),
                "lengths": dict(lengths), "dataset_agreement": agree}

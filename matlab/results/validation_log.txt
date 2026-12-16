@@ -64,6 +64,9 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
   surf_sleep_pressure.png                z in [19.2, 80.1]
   exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_sleep_pressure.png
 
+== Check 3b: continuous monotonicity (9^5 grid) ==
+  9^5 grid steps: 262440, dips: 6518 (2.5%), max dip: 2.41  PASS
+
 == Check 4: test students vs expected values ==
 
   Student 1: input [8 2.9 16.8 240 2]
@@ -142,5 +145,10 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
     Low       42   16    2
     Medium    60  199   79
     High       0   33   69
+  moderators neutral (PA=150, AP=5) agreement: 485 / 500  PASS
+  neutral confusion (rows = dataset label, cols = FIS label):
+    Low       60    0    0
+    Medium     5  323   10
+    High       0    0  102
 
 == Summary: 0 failed check(s) ==

@@ -10,16 +10,10 @@ from __future__ import annotations
 
 import itertools
 from collections import Counter
-from pathlib import Path
 
-import matplotlib
+import numpy as np
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from matplotlib import cm as mcm  # noqa: E402
-
-from fis_mirror import (FIG_DIR, SHORT, STUDENTS, TAB_DIR, UNITS, WHATIF,  # noqa: E402
+from fis_mirror import (FIG_DIR, SHORT, STUDENTS, TAB_DIR, UNITS, WHATIF,
                         crisp_label, evaluate, mf)
 
 # Palette (validated with the dataviz skill's validator): categorical slots 1-3
@@ -29,13 +23,26 @@ STRESS_COLORS = ["#84b9f3", "#257de0", "#0f4a96"]
 INK, INK2, GRID = "#191919", "#666666", "#e3e3e3"
 TAG = "Python preview (replaced by MATLAB export)"
 
-plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 8.5, "axes.edgecolor": INK2,
-    "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
-    "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
-    "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
-    "savefig.dpi": 200, "figure.dpi": 100,
-})
+plt = None
+mcm = None
+
+
+def _init_mpl():
+    global plt, mcm
+    if plt is not None:
+        return
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as _plt
+    from matplotlib import cm as _mcm
+    _plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 8.5, "axes.edgecolor": INK2,
+        "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
+        "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
+        "savefig.dpi": 200, "figure.dpi": 100,
+    })
+    plt, mcm = _plt, _mcm
 
 
 def tag(fig):
@@ -61,13 +68,13 @@ def plot_var(ax, var, colors, x0=None, mus=None):
         y = mf(x, p)
         total += y
         ax.plot(x, y, color=c, lw=1.8)
-        peak = (p[1] + p[2]) / 2
         ha = "left" if j == 0 else ("right" if j == 2 else "center")
-        xt = p[1] if j == 0 and p[0] == p[1] else (p[2] if j == 2 else peak)
         if j == 0:
             xt = var["range"][0] + 0.01 * (var["range"][1] - var["range"][0])
-        if j == 2:
+        elif j == 2:
             xt = var["range"][1] - 0.01 * (var["range"][1] - var["range"][0])
+        else:
+            xt = (p[1] + p[2]) / 2
         ax.text(xt, 1.05, lab, ha=ha, va="bottom", fontsize=7.5, color=INK)
     ax.plot(x, total, ls=(0, (4, 3)), lw=1.0, color=INK2)
     ax.set_xlim(*var["range"])
@@ -110,9 +117,10 @@ def fig_coverage(spec, cov):
     for i, (s, t, a) in enumerate(rows):
         for j, (p, l) in enumerate(cols):
             e = table[(s, t, l, a, p)]
-            grid[i, j] = e["cons"][0]
+            cons_val = e["cons"][0] if e["cons"] else 0
+            grid[i, j] = cons_val
             ids = ",".join(str(k) for k in e["rules"])
-            dark = e["cons"][0] >= 2
+            dark = cons_val >= 2
             ax.text(j, i, ids, ha="center", va="center", fontsize=6.4,
                     color="white" if dark else INK)
     from matplotlib.colors import ListedColormap
@@ -309,7 +317,7 @@ def tex_mf(spec):
     (TAB_DIR / "mf_params.tex").write_text("\n".join(lines) + "\n")
 
 
-def tex_students(spec, results, ds_preds):
+def tex_students(spec, results):
     ins = spec["inputs"]
     # overview
     rows = []
@@ -348,14 +356,14 @@ def tex_whatif(spec):
     (TAB_DIR / "whatif.tex").write_text("\n".join(rows) + "\n")
 
 
-def tex_numbers(spec, cov, results, ds, preds, surf_stats, neutral_preds):
+def tex_numbers(spec, cov, results, ds, preds, neutral_preds):
     hist = Counter(len(r["rules"]) for r in cov)
     lengths = Counter(sum(a > 0 for a in r["ante"]) for r in spec["rules"])
     outs = Counter(r["cons"] for r in spec["rules"])
     weights = Counter(r["weight"] for r in spec["rules"])
     agree = sum(a == b for a, b in preds)
     agree_n = sum(a == b for a, b in neutral_preds)
-    cls = Counter(r["cons"][0] for r in cov)
+    cls = Counter(r["cons"][0] for r in cov if r["cons"])
     m = {
         "NumRules": len(spec["rules"]), "CombosOne": hist.get(1, 0), "CombosTwo": hist.get(2, 0),
         "LenTwo": lengths.get(2, 0), "LenThree": lengths.get(3, 0), "LenFour": lengths.get(4, 0),
@@ -376,7 +384,6 @@ def tex_numbers(spec, cov, results, ds, preds, surf_stats, neutral_preds):
     (TAB_DIR / "numbers.tex").write_text("\n".join(lines) + "\n")
     # confusion matrices
     names = ["Low", "Medium", "High"]
-    out = []
     for title, pr in (("full", preds), ("neutral", neutral_preds)):
         c = Counter(pr)
         rows = [f"{t} & " + " & ".join(str(c[(t, p)]) for p in names) + f" & {sum(c[(t, p)] for p in names)}\\\\"
@@ -388,18 +395,19 @@ def tex_numbers(spec, cov, results, ds, preds, surf_stats, neutral_preds):
 def build_all(spec, cov, results, ds, preds, previews=False):
     TAB_DIR.mkdir(parents=True, exist_ok=True)
     if previews:
+        _init_mpl()
         fig_mfs(spec)
         fig_coverage(spec, cov)
         fig_structure(spec)
+        stats = fig_surfaces(spec)
+        print("surface ranges:", {k: (round(a, 1), round(b, 1)) for k, (a, b) in stats.items()})
         for s, res in zip(STUDENTS, results):
             fig_student(spec, s, res)
-    stats = fig_surfaces(spec, draw=previews)
     neutral = [(lab, crisp_label(spec, evaluate(spec, [x[0], x[1], x[2], 150, 5])["centroid"]))
                for _, x, lab in ds]
     tex_rules(spec)
     tex_mf(spec)
-    tex_students(spec, results, preds)
+    tex_students(spec, results)
     tex_whatif(spec)
-    m = tex_numbers(spec, cov, results, ds, preds, stats, neutral)
-    print("surface ranges:", {k: (round(a, 1), round(b, 1)) for k, (a, b) in stats.items()})
+    m = tex_numbers(spec, cov, results, ds, preds, neutral)
     print("macros:", m)
