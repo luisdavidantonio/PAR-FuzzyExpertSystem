@@ -36,7 +36,7 @@ matlab/      build_fis.m, validate_and_test.m, inspect_fis.m, fis/par_2_fis_Soha
              test_cases/ (reference values), results/ (written by the MATLAB run)
 report/      par_2_report_SohamChakrabortyLuisDavidLandichoAntonio.tex, references.bib, Makefile, figures/task1..4, tables/ (generated)
 tools/       Python mirror of the MATLAB inference (design, cross-checks, preview figures)
-submission/  upload checklist
+submission/  files to upload (report PDF and .fis)
 ```
 
 ## How to run
