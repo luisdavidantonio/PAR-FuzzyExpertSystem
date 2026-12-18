@@ -1,4 +1,4 @@
-FIS 'student_stress': 5 inputs, 1 outputs, 28 rules
+FIS 'par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio': 5 inputs, 1 outputs, 28 rules
 And=min Or=max Imp=min Agg=max Defuzz=centroid
 
 == Check 1: fuzzy partition (1001-point grid) ==
@@ -8,13 +8,13 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
   PhysicalActivity  max|sum mu - 1| = 2.22e-16  PASS
   AcademicPressure  max|sum mu - 1| = 0.00e+00  PASS
   StressLevel       max|sum mu - 1| = 0.00e+00  PASS
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task1\mf_all_variables.png
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task1\mf_SleepDuration.png
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task1\mf_ScreenTime.png
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task1\mf_StudyLoad.png
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task1\mf_PhysicalActivity.png
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task1\mf_AcademicPressure.png
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task1\mf_StressLevel.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_all_variables.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_SleepDuration.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_ScreenTime.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_StudyLoad.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_PhysicalActivity.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_AcademicPressure.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task1/mf_StressLevel.png
 
 == Check 2: rule base audit over all 3^5 label combinations ==
   rules: 28 (max 35), all conjunctive: PASS
@@ -53,22 +53,22 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
 26. If (SleepDuration is Long) and (ScreenTime is Moderate) and (PhysicalActivity is Moderate) then (StressLevel is Medium) (0.85)                                    
 27. If (SleepDuration is Long) and (ScreenTime is High) and (PhysicalActivity is Low) then (StressLevel is Medium) (1)                                                
 28. If (SleepDuration is Long) and (ScreenTime is High) and (PhysicalActivity is Moderate) then (StressLevel is Medium) (0.85)                                        
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task2\coverage_map.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task2/coverage_map.png
 
 == Check 3: structure and rule surfaces ==
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task3\fis_structure.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/fis_structure.png
   surf_sleep_screen.png                  z in [19.9, 80.1]
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task3\surf_sleep_screen.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_sleep_screen.png
   surf_pressure_study_modsleep.png       z in [20.7, 80.8]
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task3\surf_pressure_study_modsleep.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_pressure_study_modsleep.png
   surf_pressure_study_longsleep.png      z in [19.2, 50.0]
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task3\surf_pressure_study_longsleep.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_pressure_study_longsleep.png
   surf_screen_activity_shortsleep.png    z in [50.0, 80.8]
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task3\surf_screen_activity_shortsleep.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_screen_activity_shortsleep.png
   surf_screen_activity_longsleep.png     z in [19.9, 50.0]
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task3\surf_screen_activity_longsleep.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_screen_activity_longsleep.png
   surf_sleep_pressure.png                z in [19.2, 80.1]
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task3\surf_sleep_pressure.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task3/surf_sleep_pressure.png
 
 == Check 3b: continuous monotonicity (9^5 grid) ==
   9^5 grid steps: 262440, dips: 6518 (2.5%), max dip: 2.41  PASS
@@ -85,7 +85,7 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
     R23 antecedent 1.0000 x weight 0.85 = 0.8500 -> Low
     centroid 19.1842 (ref 19.1842) PASS | bisector 18.00 PASS | mom 12.50 PASS | som 0 PASS | lom 25 PASS | label Low
     firing strengths and memberships: PASS
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task4\student1_inference.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student1_inference.png
 
   Student 2: input [4 7.6 53.9 30 9]
     SleepDuration     Short=1
@@ -98,7 +98,7 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
     R4  antecedent 1.0000 x weight 0.85 = 0.8500 -> High
     centroid 80.0927 (ref 80.0927) PASS | bisector 81.00 PASS | mom 86.00 PASS | som 72 PASS | lom 100 PASS | label High
     firing strengths and memberships: PASS
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task4\student2_inference.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student2_inference.png
 
   Student 3: input [6 7 39 112.5 6.25]
     SleepDuration     Short=0.5, Moderate=0.5
@@ -117,7 +117,7 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
     R19 antecedent 0.5000 x weight 1.00 = 0.5000 -> High
     centroid 66.7430 (ref 66.7430) PASS | bisector 68.00 PASS | mom 81.50 PASS | som 63 PASS | lom 100 PASS | label High
     firing strengths and memberships: PASS
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task4\student3_inference.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student3_inference.png
 
   Student 4: input [7.2 11.4 46 200 3.5]
     SleepDuration     Moderate=0.3, Long=0.7
@@ -133,7 +133,7 @@ And=min Or=max Imp=min Agg=max Defuzz=centroid
     R28 antecedent 0.3333 x weight 0.85 = 0.2833 -> Medium
     centroid 30.6292 (ref 30.6292) PASS | bisector 29.00 PASS | mom 18.50 PASS | som 0 PASS | lom 37 PASS | label Low
     firing strengths and memberships: PASS
-  exported C:\Users\Soham Chakraborty\PAR-FuzzyExpertSystem\report\figures\task4\student4_inference.png
+  exported /Users/luisdavidantonio/Desktop/MAI/3_PAR/04_projects/PAR-FuzzyExpertSystem/report/figures/task4/student4_inference.png
 
 == Check 4b: what-if variants used in the discussion ==
   variant 4a  [7.2 11.4 46 200 8] -> 61.5218 Medium (ref 61.5218 Medium) PASS

@@ -233,6 +233,8 @@ if gcf ~= fig
     close(fig);   % plotfis opened its own figure
 end
 set(findall(gcf, "-property", "Interpreter"), "Interpreter", "none");   % keep the "_" in the FIS name
+nameLabel = findall(gcf, "Type", "text", "String", sprintf("%s (%d)", fis.Name, nR));
+set(nameLabel, "FontSize", 0.7 * get(nameLabel, "FontSize"));   % long FIS name otherwise overlaps the last input box
 exportFigure(gcf, fullfile(figRoot, "task3", "fis_structure.png"));
 
 surfaces = {
