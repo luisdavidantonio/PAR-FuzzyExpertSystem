@@ -1,9 +1,5 @@
 %% inspect_fis.m
-% One-click interactive inspection of StudentStressFES in MATLAB Desktop.
-% Opens Fuzzy Logic Designer (variables, MFs, rules, rule inference and
-% control surface views) and, when the release still ships them, the legacy
-% Rule Viewer and Surface Viewer. Prints the four test students as input
-% vectors ready to paste into the Rule Viewer / Rule Inference input box.
+% Prints the four test students as input vectors and opens StudentStressFES in Fuzzy Logic Designer, Rule Viewer and Surface Viewer.
 %
 % Authors: Soham Chakraborty, Luis David Landicho Antonio
 

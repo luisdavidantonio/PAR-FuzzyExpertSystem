@@ -1,19 +1,7 @@
 %% build_fis.m
-% Builds the Mamdani fuzzy expert system "StudentStressFES" for PAR
-% Assignment 3 (URV, 2026-2027) and writes it to fis/student_stress.fis.
+% Builds the Mamdani fuzzy expert system "StudentStressFES" and writes it to fis/student_stress.fis.
 %
 % Authors: Soham Chakraborty, Luis David Landicho Antonio
-% Tested target: MATLAB R2026b + Fuzzy Logic Toolbox (uses only the
-% object API available since R2018b: mamfis, addInput, addMF, addRule,
-% writeFIS).
-%
-% Usage (current folder must be the repository root, the path is relative):
-%   matlab -batch "run('matlab/build_fis.m')"
-%
-% Membership functions are written in the (a,b,c,d) notation of the brief.
-% A triangle (a,b,b,d) is stored as trimf([a b d]); a trapezoid (a,b,c,d)
-% as trapmf([a b c d]). Every variable is a strong (Ruspini) fuzzy
-% partition: the memberships of its three labels add up to 1 everywhere.
 
 here = fileparts(mfilename("fullpath"));
 if isempty(here)
@@ -60,9 +48,7 @@ fis = addOutput(fis, outVar{2}, "Name", outVar{1});
 fis = addLabels(fis, outVar{1}, outVar{3});
 
 %% 3. Rule base (Task 2): 28 conjunctive rules with degree of support
-% Columns: Sleep Screen Study Activity Pressure -> Stress, weight.
-% "-" means the variable does not appear in the premise of the rule.
-% Label order per variable is the one defined above (1, 2, 3).
+% Columns: Sleep Screen Study Activity Pressure -> Stress, weight, where "-" leaves the variable out of the premise.
 rules = {
     % Block A: short sleep (Gardani et al. 2022; Chandler et al. 2024)
     "Short",    "High",     "-",        "Low",      "-",        "High",   1.00   % R1

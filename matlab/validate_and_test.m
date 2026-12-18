@@ -1,25 +1,7 @@
 %% validate_and_test.m
-% Validation, figure export and test cases for StudentStressFES
-% (PAR Assignment 3, URV 2026-2027).
+% Validates StudentStressFES on the four test students and the dataset, exporting figures to report/figures and results to matlab/results.
 %
 % Authors: Soham Chakraborty, Luis David Landicho Antonio
-%
-% Usage (current folder must be the repository root, the paths are relative):
-%   matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"
-%
-% What it does
-%   Check 1 (Task 1): fuzzy partition sum_i mu_i(x) = 1 for all 6 variables,
-%                     membership function figure.
-%   Check 2 (Task 2): exhaustive audit of the 3^5 = 243 label combinations
-%                     (coverage, consistency, monotonicity), coverage map.
-%   Check 3 (Task 3): FIS structure (plotfis), six 3D rule surfaces, and
-%                     9^5 continuous grid monotonicity check.
-%   Check 4 (Task 4): the four test students (fuzzified inputs, rule firing,
-%                     centroid / bisector / mom / som / lom), what-if variants, and the
-%                     500 dataset rows (full and neutral moderators), compared
-%                     against matlab/test_cases/*.csv.
-% Figures go to report/figures/task1..task4,
-% numeric results and the console log go to matlab/results/.
 
 here = fileparts(mfilename("fullpath"));
 if isempty(here)
@@ -444,8 +426,7 @@ useLightTheme(fig);
 end
 
 function useLightTheme(fig)
-% The figures go into a report printed on white paper, so they use the
-% light theme even when MATLAB runs with a dark desktop theme (R2025a+).
+% Forces the light theme so report figures stay white under a dark desktop theme (R2025a+).
 try
     theme(fig, "light");
 catch
