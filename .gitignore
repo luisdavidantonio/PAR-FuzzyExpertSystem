@@ -9,7 +9,7 @@
 slprj/
 *.autosave
 
-# LaTeX build files (report/main.pdf is tracked on purpose)
+# LaTeX build files (report/par_2_report_SohamChakrabortyLuisDavidLandichoAntonio.pdf is tracked on purpose)
 report/*.aux
 report/*.bbl
 report/*.blg

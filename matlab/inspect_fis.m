@@ -7,7 +7,7 @@ here = fileparts(mfilename("fullpath"));
 if isempty(here)
     here = pwd;
 end
-fisFile = fullfile(here, "fis", "student_stress.fis");
+fisFile = fullfile(here, "fis", "par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis");
 if ~isfile(fisFile)
     run(fullfile(here, "build_fis.m"));
 end

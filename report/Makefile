@@ -1,5 +1,5 @@
 # Build the report PDF: make (or make clean)
-MAIN = main
+MAIN = par_2_report_SohamChakrabortyLuisDavidLandichoAntonio
 
 all: $(MAIN).pdf
 

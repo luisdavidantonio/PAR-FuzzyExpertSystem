@@ -1,5 +1,5 @@
 %% build_fis.m
-% Builds the Mamdani fuzzy expert system "StudentStressFES" and writes it to fis/student_stress.fis.
+% Builds the Mamdani fuzzy expert system "StudentStressFES" and writes it to fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis.
 %
 % Authors: Soham Chakraborty, Luis David Landicho Antonio
 
@@ -100,7 +100,7 @@ fisDir = fullfile(here, "fis");
 if ~isfolder(fisDir)
     mkdir(fisDir);
 end
-fisFile = fullfile(fisDir, "student_stress.fis");
+fisFile = fullfile(fisDir, "par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis");
 writeFIS(fis, fisFile);
 fprintf("Wrote %s (%d inputs, %d rules)\n", fisFile, nIn, numel(fis.Rules));
 disp(showrule(fis));

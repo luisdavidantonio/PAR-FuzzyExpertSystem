@@ -25,7 +25,7 @@ labels `Low`, `Medium`, `High`) from five linguistic inputs with distinct scales
 
 | Path | Purpose |
 |--|--|
-| `matlab/fis/student_stress.fis` | Exported Mamdani FIS ready to open in Fuzzy Logic Designer or `readfis`. |
+| `matlab/fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis` | Exported Mamdani FIS ready to open in Fuzzy Logic Designer or `readfis`. |
 | `matlab/build_fis.m` | Programmatic definition of all variables, membership functions, and 28 rules. |
 | `matlab/inspect_fis.m` | Opens the FIS interactively and prints the 4 test student vectors. |
 | `matlab/validate_and_test.m` | Runs all numerical checks, exports plots (`report/figures/`), and logs results (`matlab/results/`). |
@@ -38,7 +38,7 @@ labels `Low`, `Medium`, `High`) from five linguistic inputs with distinct scales
 2. Run either command in the MATLAB Command Window:
 
 ```matlab
-fuzzyLogicDesigner('matlab/fis/student_stress.fis')   % inspect MFs, rules, Rule Inference, Control Surface
+fuzzyLogicDesigner('matlab/fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis')   % inspect MFs, rules, Rule Inference, Control Surface
 run('matlab/inspect_fis.m')                           % prints test vectors and opens interactive apps
 ```
 

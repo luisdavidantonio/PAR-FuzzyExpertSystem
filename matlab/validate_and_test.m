@@ -11,7 +11,7 @@ root = fileparts(here);
 figRoot = fullfile(root, "report", "figures");
 resDir = fullfile(here, "results");
 testDir = fullfile(here, "test_cases");
-fisFile = fullfile(here, "fis", "student_stress.fis");
+fisFile = fullfile(here, "fis", "par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis");
 outDirs = {fullfile(figRoot, "task1"), fullfile(figRoot, "task2"), fullfile(figRoot, "task3"), ...
     fullfile(figRoot, "task4"), resDir};
 for k = 1:numel(outDirs)
@@ -232,7 +232,7 @@ plotfis(fis);
 if gcf ~= fig
     close(fig);   % plotfis opened its own figure
 end
-set(findall(gcf, "-property", "Interpreter"), "Interpreter", "none");   % keep the "_" in student_stress
+set(findall(gcf, "-property", "Interpreter"), "Interpreter", "none");   % keep the "_" in the FIS name
 exportFigure(gcf, fullfile(figRoot, "task3", "fis_structure.png"));
 
 surfaces = {

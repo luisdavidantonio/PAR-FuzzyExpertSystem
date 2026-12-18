@@ -32,9 +32,9 @@ Key facts (all checked by `matlab/validate_and_test.m`):
 ```
 data/        dataset (Kaggle CSV) and its description
 docs/        literature summaries and how each source maps to rules
-matlab/      build_fis.m, validate_and_test.m, inspect_fis.m, fis/student_stress.fis,
+matlab/      build_fis.m, validate_and_test.m, inspect_fis.m, fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis,
              test_cases/ (reference values), results/ (written by the MATLAB run)
-report/      main.tex, references.bib, Makefile, figures/task1..4, tables/ (generated)
+report/      par_2_report_SohamChakrabortyLuisDavidLandichoAntonio.tex, references.bib, Makefile, figures/task1..4, tables/ (generated)
 tools/       Python mirror of the MATLAB inference (design, cross-checks, preview figures)
 submission/  upload checklist
 ```
@@ -53,7 +53,7 @@ matlab -batch "run('matlab/build_fis.m'); run('matlab/validate_and_test.m')"
 - **macOS (if `matlab` is not on `PATH`):** replace `matlab` with `/Applications/MATLAB_<release>.app/bin/matlab`.
 - **Windows (if `matlab` is not on `PATH`):** add `C:\Program Files\MATLAB\<release>\bin` to `PATH` or run from MATLAB Desktop.
 
-This rebuilds `matlab/fis/student_stress.fis`, prints every check (the last line must read
+This rebuilds `matlab/fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis`, prints every check (the last line must read
 `Summary: 0 failed check(s)`), writes `matlab/results/`, and replaces the figures in
 `report/figures/` with MATLAB exports. Interactive inspection is described in
 [`matlab/README.md`](matlab/README.md).
@@ -90,5 +90,5 @@ Requirements: Python 3.10+, `numpy`, `matplotlib`.
 |--|--|
 | 1. Linguistic variables (25) | report Section 2, `build_fis.m` section 2, Check 1 |
 | 2. Rule base (20) | report Section 3, `build_fis.m` section 3, Check 2, `docs/references.md` |
-| 3. MATLAB implementation (25) | report Section 4, `fis/student_stress.fis`, Check 3 |
+| 3. MATLAB implementation (25) | report Section 4, `fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis`, Check 3 |
 | 4. Tests and discussion (30) | report Section 5, Check 4 |

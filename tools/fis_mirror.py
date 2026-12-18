@@ -37,7 +37,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_SCRIPT = ROOT / "matlab" / "build_fis.m"
-FIS_FILE = ROOT / "matlab" / "fis" / "student_stress.fis"
+FIS_FILE = ROOT / "matlab" / "fis" / "par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis"
 EXPECTED_DIR = ROOT / "matlab" / "test_cases"
 FIG_DIR = ROOT / "report" / "figures"
 TAB_DIR = ROOT / "report" / "tables"

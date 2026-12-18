@@ -6,8 +6,8 @@ been stable since R2018b to R2020a (`mamfis`, `addInput`, `addMF`, `addRule`, `w
 
 | File | Purpose |
 |--|--|
-| `build_fis.m` | Single definition of the system: variables, `(a,b,c,d)` labels, 28 weighted rules. Writes `fis/student_stress.fis`. |
-| `fis/student_stress.fis` | The system in the toolbox's text format, loadable with `readfis` or Fuzzy Logic Designer. |
+| `build_fis.m` | Single definition of the system: variables, `(a,b,c,d)` labels, 28 weighted rules. Writes `fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis`. |
+| `fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis` | The system in the toolbox's text format, loadable with `readfis` or Fuzzy Logic Designer. |
 | `validate_and_test.m` | Checks 1 to 4 of the report, figure export to `report/figures/`, results to `results/`. |
 | `inspect_fis.m` | Opens the system in the interactive apps and prints the test students. |
 | `test_cases/` | Reference values from the independent Python mirror (`tools/fis_mirror.py`). |
@@ -48,9 +48,9 @@ With the repository root as the current folder:
 
 ```matlab
 run("matlab/inspect_fis.m")                               % everything below in one step
-fuzzyLogicDesigner("matlab/fis/student_stress.fis")       % variables, MFs, rules, inference, surfaces
-ruleview(readfis("matlab/fis/student_stress.fis"))        % legacy Rule Viewer, if still shipped
-surfview(readfis("matlab/fis/student_stress.fis"))        % legacy Surface Viewer, if still shipped
+fuzzyLogicDesigner("matlab/fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis")       % variables, MFs, rules, inference, surfaces
+ruleview(readfis("matlab/fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis"))        % legacy Rule Viewer, if still shipped
+surfview(readfis("matlab/fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis"))        % legacy Surface Viewer, if still shipped
 ```
 
 If `ruleview` or `surfview` are no longer shipped in R2026b, use the Rule Inference and Control
@@ -63,5 +63,5 @@ Student 3: [6.0 7.0 39.0 112.5 6.25] Student 4: [7.2 11.4 46.0 200 3.5]
 ```
 
 `report/figures/task3/designer_screenshot.png` is a capture of Fuzzy Logic Designer with
-`fis/student_stress.fis` loaded, shown as a figure in Section 4.1 of the report. To refresh it, open
+`fis/par_2_fis_SohamChakrabortyLuisDavidLandichoAntonio.fis` loaded, shown as a figure in Section 4.1 of the report. To refresh it, open
 the app with the command above (light theme) and replace the file.
