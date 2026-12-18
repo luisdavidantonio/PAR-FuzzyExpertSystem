@@ -61,7 +61,7 @@ rules = {
     "Short",    "-",        "-",        "High",     "Moderate", "Medium", 0.85   % R8
     "Short",    "Moderate", "-",        "Moderate", "Low",      "Medium", 0.85   % R9
     "Short",    "Moderate", "-",        "Moderate", "Moderate", "Medium", 0.85   % R10
-    % Block B: moderate sleep, pressure gates study load (brief; Steare et al. 2023)
+    % Block B: moderate sleep, pressure gates study load (Steare et al. 2023)
     "Moderate", "-",        "-",        "Low",      "Low",      "Medium", 0.85   % R11
     "Moderate", "-",        "-",        "Moderate", "Low",      "Medium", 0.85   % R12
     "Moderate", "-",        "-",        "High",     "Low",      "Low",    0.70   % R13

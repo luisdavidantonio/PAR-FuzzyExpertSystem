@@ -293,13 +293,12 @@ fprintf("  9^5 grid steps: %d, dips: %d (%.1f%%), max dip: %.2f  %s\n", ...
     totalSteps, nDips, 100 * nDips / totalSteps, maxDip, passFail(okMonoGrid));
 
 %% Check 4 (Task 4): four test students and the 500 dataset rows
-fprintf("\n== Check 4: test students vs expected values ==\n");
+fprintf("\n== Check 4: test students ==\n");
 S = readtable(fullfile(testDir, "students.csv"), "TextType", "string");
 F = readtable(fullfile(testDir, "rule_firing.csv"), "TextType", "string");
 inNames = ["sleep" "screen" "study" "activity" "pressure"];
 studentRows = strings(height(S), 1);
 firingRows = strings(0, 1);
-weightConvention = "";
 for s = 1:height(S)
     x = S{s, inNames};
     [out, ~, ruleOut, aggOut, ruleFiring] = evalfis(fis, x);
@@ -317,11 +316,6 @@ for s = 1:height(S)
         end
     end
     weighted = weights .* anteDeg;
-    if max(abs(ruleFiring(:) - weighted)) < 1e-9
-        weightConvention = "ruleFiring = weight * min(memberships)";
-    elseif max(abs(ruleFiring(:) - anteDeg)) < 1e-9
-        weightConvention = "ruleFiring = min(memberships), weight applied at implication";
-    end
     expF = F(F.student == S.student(s), :);
     errFiring = max(abs(weighted - expF.firing));
     errAnte = max(abs(anteDeg - expF.antecedent));
@@ -350,15 +344,14 @@ for s = 1:height(S)
         firingRows(end + 1, 1) = sprintf("%d,%d,%.10f,%.2f,%.10f", S.student(s), r, anteDeg(r), ...
             weights(r), weighted(r)); %#ok<SAGROW>
     end
-    fprintf("    centroid %.4f (expected %.4f) %s | bisector %.2f %s | mom %.2f %s | som %.0f %s | lom %.0f %s | label %s\n", ...
+    fprintf("    centroid %.4f (ref %.4f) %s | bisector %.2f %s | mom %.2f %s | som %.0f %s | lom %.0f %s | label %s\n", ...
         out, S.centroid(s), passFail(okC), bis, passFail(okB, "WARN"), mom, passFail(okM, "WARN"), ...
         som, passFail(okS), lom, passFail(okL), lab);
-    fprintf("    firing strengths and memberships vs expected: %s\n", passFail(okF));
+    fprintf("    firing strengths and memberships: %s\n", passFail(okF));
     studentRows(s) = sprintf("%d,%.10f,%.10f,%.10f,%.10f,%.10f,%s", S.student(s), out, bis, mom, som, lom, lab);
     studentFigure(fis, x, mu, weighted, cons, ruleOut, aggOut, yGrid, [out bis mom], ...
         stressColors, labelColors, fullfile(figRoot, "task4", sprintf("student%d_inference.png", S.student(s))));
 end
-fprintf("\n  MATLAB convention detected: %s\n", weightConvention);
 writelines(["student,centroid,bisector,mom,som,lom,label"; studentRows], fullfile(resDir, "students_matlab.csv"));
 writelines(["student,rule,antecedent,weight,firing"; firingRows], fullfile(resDir, "rule_firing_matlab.csv"));
 
@@ -369,7 +362,7 @@ for k = 1:height(W)
     labW = stressLabel(outVar, outW(k));
     okW = abs(outW(k) - W.centroid(k)) < 1e-6 && labW == W.label(k);
     nFail = nFail + ~okW;
-    fprintf("  variant %-3s %s -> %.4f %s (expected %.4f %s) %s\n", W.variant(k), mat2str(W{k, inNames}), ...
+    fprintf("  variant %-3s %s -> %.4f %s (ref %.4f %s) %s\n", W.variant(k), mat2str(W{k, inNames}), ...
         outW(k), labW, W.centroid(k), W.label(k), passFail(okW));
 end
 
@@ -383,7 +376,7 @@ for k = 1:height(D)
 end
 okD = errD < 1e-6 && all(labD == D.label);
 nFail = nFail + ~okD;
-fprintf("  max |centroid - expected| = %.2e  %s\n", errD, passFail(okD));
+fprintf("  max |centroid - ref| = %.2e  %s\n", errD, passFail(okD));
 classes = ["Low" "Medium" "High"];
 fprintf("  agreement with dataset labels: %d / %d\n", sum(labD == D.csv_label), height(D));
 fprintf("  confusion (rows = dataset label, cols = FIS label):\n");
@@ -512,34 +505,44 @@ end
 end
 
 function studentFigure(fis, x, mu, firing, cons, ruleOut, aggOut, y, crisp, stressColors, labelColors, file)
-fig = newFigure(7.0, 4.4);
-tl = tiledlayout(fig, 2, 6, "TileSpacing", "compact", "Padding", "compact");
+fig = newFigure(7.2, 4.2);
+tl = tiledlayout(fig, 5, 5, "TileSpacing", "compact", "Padding", "compact");
 short = ["Sleep" "Screen" "Study" "Activity" "Pressure"];   % full names overlap in narrow tiles
+ax1 = gobjects(1);
+hLegTop = gobjects(1, 4);
 for i = 1:numel(fis.Inputs)
-    ax = nexttile(tl, i);
+    ax = nexttile(tl, i, [2 1]);
     xs = linspace(fis.Inputs(i).Range(1), fis.Inputs(i).Range(2), 501);
     hold(ax, "on");
+    hMfs = gobjects(1, numel(fis.Inputs(i).MembershipFunctions));
     for j = 1:numel(fis.Inputs(i).MembershipFunctions)
-        plot(ax, xs, evalmf(fis.Inputs(i).MembershipFunctions(j), xs), "Color", labelColors(j, :), ...
+        hMfs(j) = plot(ax, xs, evalmf(fis.Inputs(i).MembershipFunctions(j), xs), "Color", labelColors(j, :), ...
             "LineWidth", 1.4);
         if mu{i}(j) > 0
             plot(ax, x(i), mu{i}(j), "o", "MarkerFaceColor", labelColors(j, :), ...
                 "MarkerEdgeColor", "w", "MarkerSize", 5);
         end
     end
-    xline(ax, x(i), "Color", [0.925 0.275 0.278], "LineWidth", 1.1);
+    hLine = xline(ax, x(i), "Color", [0.925 0.275 0.278], "LineWidth", 1.1);
     hold(ax, "off");
     ylim(ax, [0 1.08]);
     xlim(ax, fis.Inputs(i).Range);
-    ax.FontSize = 6;
-    xlabel(ax, sprintf("%s = %g", short(i), x(i)), "FontSize", 6.5, "Interpreter", "none");
+    yticks(ax, [0 0.5 1]);
+    ax.FontSize = 6.5;
+    if i == 1
+        ax1 = ax;
+        hLegTop = [hMfs hLine];
+        ylabel(ax, "\mu", "FontSize", 7);
+    else
+        yticklabels(ax, []);
+    end
+    xlabel(ax, sprintf("%s = %g", short(i), x(i)), "FontSize", 7, "Interpreter", "none");
 end
-ax = nexttile(tl, 6);
-axis(ax, "off");
-text(ax, 0, 0.5, ["blue: label 1"; "orange: label 2"; "green: label 3"; "red: crisp input"], ...
-    "FontSize", 6.5, "VerticalAlignment", "middle");
+lgd = legend(ax1, hLegTop, ["label 1 (Short/Low/Light)" "label 2 (Moderate)" "label 3 (Long/High/Heavy)" "crisp input"], ...
+    "Orientation", "horizontal", "Box", "off", "FontSize", 7);
+lgd.Layout.Tile = "north";
 
-ax = nexttile(tl, 7, [1 2]);
+ax = nexttile(tl, 11, [3 2]);
 act = find(firing > 0);
 hold(ax, "on");
 for k = 1:numel(act)
@@ -556,7 +559,7 @@ ax.XTick = 0:0.2:1;
 ylim(ax, [0.4 numel(act) + 0.6]);
 xlabel(ax, "firing strength (weight x min)");
 
-ax = nexttile(tl, 9, [1 4]);
+ax = nexttile(tl, 13, [3 3]);
 hold(ax, "on");
 outVar = fis.Outputs(1);
 names = string({outVar.MembershipFunctions.Name});
@@ -581,6 +584,6 @@ xlim(ax, outVar.Range);
 ylim(ax, [0 1.15]);
 ax.FontSize = 7;
 xlabel(ax, outVar.Name);
-legend(ax, "Location", "eastoutside", "FontSize", 6, "Box", "off");
+legend(ax, "Location", "eastoutside", "FontSize", 6.5, "Box", "off");
 exportFigure(fig, file);
 end
